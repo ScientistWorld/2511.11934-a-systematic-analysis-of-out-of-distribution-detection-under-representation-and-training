@@ -48,6 +48,11 @@
   - SVHN mid-OOD: best AUGRC 146.453, better than the paper's compact target 287.327.
   - Deep Gamblers native confidence diagnostics were generated from the abstention logit: margin AUGRC 5.942 and reservation AUGRC 8.064.
   - Projection filtering did not improve the selected CTMmean detector in this run: `mean_selected_delta = -0.782`, though 3 individual detector/dataset deltas were positive.
+- VGG-13 cross-entropy baseline job (`17397771-4f4`, 100 epochs, full train split) trained and evaluated successfully, but the job exited nonzero because `reference.json` did not yet declare the extra baseline method:
+  - CIFAR-10 ID failure: best AUGRC 6.551; accuracy 93.38%.
+  - CIFAR-100 near-OOD: best AUGRC 158.066, close to the Deep Gamblers result 157.839.
+  - SVHN mid-OOD: best AUGRC 140.095, better than the compact Deep Gamblers result 146.453 in this run.
+  - The structural validation issue has been fixed by declaring `vgg13_ce_baseline` as a baseline method in every reference experiment without inventing paper values for metrics that Table 2 does not report for ordinary CE.
 - Current repair:
   - The evaluator previously truncated the $(K+1)$-class Deep Gamblers logits to the first 10 classes before scoring, which omitted the method's native abstention confidence.
   - Added `deep_gambler_margin = reward * max_k p_k(x) - p_abstain(x)` as the Appendix A.2.3 accept/reject margin and included it in the ID failure summary.
@@ -59,7 +64,7 @@
 ## Current Status
 
 - The reliable milestone is `core_claim_plus`: the paper's Deep Gamblers training paradigm, representation extraction, confidence-score functions, ID failure metric, and two OOD settings now run end-to-end and produce plausible scores.
-- The next submitted job adds a VGG-13 cross-entropy training baseline through the same artifact and evaluator interface, preserving the Deep Gamblers result in `scores.json` via append mode.
+- The VGG-13 cross-entropy baseline is now present in `scores.json`, giving future agents a scored non-abstention training-paradigm comparison through the same artifact and evaluator interface.
 
 ## Remaining
 
@@ -77,6 +82,7 @@
 - Continuation audit found the local artifact was still CE-trained (`loss=ce`, 10 classifier logits), and a previous completed job was not the intended paper-matched Deep Gamblers run. The method defaults now use `deep_gambler`, and `scripts/run.sh` verifies the output artifact has `loss=deep_gambler` and an 11-way classifier before validation.
 - The completed Deep Gamblers jobs exposed a reward-tuning issue. Appendix A.2.3 defines the paper objective as `reward * p_y + reservation`; with a low reward the model can prefer all-reservation early in training. The implementation now restores the paper's exact objective and raises the tuned reward to 12.0, above the CIFAR-10 class count, while `scripts/run.sh` keeps the non-trivial accuracy guard.
 - The VGG-13 run fixed the previous ID failure gap, but the compact global PCA projection ablation is not yet reliable: CTMmean projection worsened both compact OOD settings in the latest run even though some other projected scores improved.
+- The CE baseline job exposed a packaging issue rather than a method failure: the validator rejects scored methods that are absent from `reference.json`. The reference now includes the baseline method name with `type: baseline`, but no fabricated paper metric values.
 
 ## Deviations from Paper
 

@@ -17,5 +17,9 @@
 - Compact near/mid OOD settings also reproduced useful confidence ranking: CIFAR-100 `best_augrc=157.8386` versus paper 163.4954, and SVHN `best_augrc=146.4534` versus paper 287.3275.
 - Projection filtering did not reproduce the selected CTMmean improvement in this compact run (`mean_selected_delta=-0.7822`), so secondary ablation claims remain open.
 
+### [2026-05-28 20:46] - core_claim_plus
+- VGG-13 cross-entropy baseline trained and scored successfully, adding a non-abstention baseline to `scores.json`.
+- The job failed only at validation because the new baseline method was not declared in `reference.json`; this has been fixed without adding paper values that the paper does not report for CE.
+
 ## Stop Justification
-- Not stopped; next action adds a VGG-13 cross-entropy training baseline to expand the training-paradigm comparison.
+- Not stopped; next action reruns validation only to confirm the CE baseline packaging fix.

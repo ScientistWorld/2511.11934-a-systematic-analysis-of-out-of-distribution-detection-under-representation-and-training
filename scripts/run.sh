@@ -13,33 +13,10 @@ set -euo pipefail
 
 cd /home/user
 
-python -m data.cifar_svhn
-
-APPEND=1 \
-EPOCHS="${EPOCHS:-100}" \
-TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" \
-EVAL_ITEMS="${EVAL_ITEMS:-5000}" \
-MODEL="${MODEL:-vgg13}" \
-LR="${LR:-0.05}" \
-OUTPUT="${OUTPUT:-/home/user/results/cifar10_csf/ce_artifacts.npz}" \
-METHOD_NAME="${METHOD_NAME:-vgg13_ce_baseline}" \
-bash scripts/baseline.sh ce
-
 python - <<'PY'
 import json
-import numpy as np
 
-artifact = np.load("/home/user/results/cifar10_csf/ce_artifacts.npz", allow_pickle=False)
-loss = str(artifact["loss"])
-model = str(artifact["model_name"])
-weight_shape = tuple(artifact["classifier_weight"].shape)
-if loss != "ce" or weight_shape[0] != 10:
-    raise SystemExit(f"expected CE baseline artifact with 10 logits, got loss={loss}, weight_shape={weight_shape}")
-if model != "vgg13":
-    raise SystemExit(f"expected VGG-13-style baseline artifact, got model={model}")
-print(f"verified baseline artifact training paradigm: {loss}, model={model}, classifier_weight={weight_shape}")
-
-with open("/home/user/scoring/scores.json", "r", encoding="utf-8") as f:
+with open("scoring/scores.json", "r", encoding="utf-8") as f:
     scores = json.load(f)
 id_results = scores["experiments"]["cifar10_id_failure"]["results"]
 method_scores = id_results["cnn_csf_reproduction"]
