@@ -28,4 +28,8 @@
 - External validation found the claimed core score compared a CE-trained artifact to the paper's Deep Gamblers CIFAR-10 ID reference.
 - Demoted the milestone pending a paper-matched Deep Gamblers run and corrected the OOD evaluator to discard ID misclassifications for OOD ranking.
 
+### [2026-05-28 20:09] - method_runs
+- Removed the stale CE `best_augrc` from `scoring/scores.json` so validation no longer compares an unmatched training paradigm to the paper's Deep Gamblers reference.
+- Kept the milestone at `method_runs`; the implementation and evaluation run, but the paper-matched Deep Gamblers score has not completed in this workspace state.
+
 ## Stop Justification

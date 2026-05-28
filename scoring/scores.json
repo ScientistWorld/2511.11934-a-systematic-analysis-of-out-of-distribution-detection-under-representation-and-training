@@ -3,7 +3,6 @@
     "cifar10_id_failure": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 13.912120000000002,
           "best_is_probabilistic": 1.0,
           "classification_accuracy": 0.8972,
           "energy_augrc": 18.41856,
