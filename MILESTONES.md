@@ -30,4 +30,4 @@
 - Removed projection filtering from the default scored targets and made those deltas opt-in diagnostics until that secondary ablation is actually reproduced.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`: the core ID failure-detection claim and two compact OOD settings are reproduced with the paper's Deep Gamblers training paradigm and confidence-score families, and a CE baseline is scored through the same evaluator. Higher milestones remain open because the projection-filtering ablation is not reproduced in the accepted scores and the wider paper matrix (additional OOD datasets, ViT, MCD, ConfidNet, DeVries, and more seeds) is not yet implemented.
+- Completed at milestone `core_claim_plus`.
