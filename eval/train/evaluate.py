@@ -24,11 +24,6 @@ def parse_args():
     parser.add_argument("--method-name", help="method name for a single artifact")
     parser.add_argument("--artifact-dir", default=str(DEFAULT_ARTIFACT_DIR))
     parser.add_argument("--append", action="store_true", help="merge scores into an existing output file")
-    parser.add_argument(
-        "--include-projection-ablation",
-        action="store_true",
-        help="also write projection-filtering deltas when the artifact contains the required detector scores",
-    )
     return parser.parse_args()
 
 
@@ -209,6 +204,14 @@ def summarize_best(metrics, suffix):
     return best_method, candidates[best_method]
 
 
+def summarize_highest(metrics, suffix):
+    candidates = {k[: -len(suffix)]: v for k, v in metrics.items() if k.endswith(suffix)}
+    if not candidates:
+        raise SystemExit(f"No candidate metrics ending in {suffix}")
+    best_method = max(candidates, key=candidates.get)
+    return best_method, candidates[best_method]
+
+
 def keep_metrics(metrics, names, required=()):
     missing = [name for name in required if name not in metrics]
     if missing:
@@ -246,11 +249,17 @@ def evaluate_artifact(path, method_name):
     test_logits, test_labels = split_payload["test"]
     id_metrics = evaluate_id(test_logits, test_labels, split_scores["test"])
     best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+    _, best_aurc = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_aurc")
     required_id = ["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"] if loss_name == "deep_gambler" else []
     id_summary = keep_metrics(
         id_metrics,
         [
             "classification_accuracy",
+            "msr_aurc",
+            "gen_aurc",
+            "energy_aurc",
+            "deep_gambler_margin_aurc",
+            "deep_gambler_reservation_aurc",
             "msr_augrc",
             "gen_augrc",
             "energy_augrc",
@@ -260,33 +269,45 @@ def evaluate_artifact(path, method_name):
         required=required_id,
     )
     id_summary["best_augrc"] = float(value)
-    id_summary["best_is_probabilistic"] = float(best in {"msr", "gen", "entropy"})
+    id_summary["best_aurc"] = float(best_aurc)
     scores["experiments"]["cifar10_id_failure"] = {"results": {method_name: id_summary}}
     details["experiments"]["cifar10_id_failure"] = {"best_method": best, "all_metrics": id_metrics}
 
     for exp_name, ood_split in [("cifar10_near_ood", "near"), ("cifar10_mid_ood", "mid")]:
         ood_metrics = evaluate_ood(test_logits, test_labels, split_scores["test"], split_scores[ood_split])
         best, value = summarize_best({k: v for k, v in ood_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+        _, best_ood_auroc = summarize_highest(
+            {k: v for k, v in ood_metrics.items() if not k.startswith("global_proj_")},
+            "_ood_auroc",
+        )
         ood_summary = keep_metrics(
             ood_metrics,
             [
                 "id_classification_accuracy",
                 "msr_augrc",
+                "msr_ood_auroc",
                 "energy_augrc",
+                "energy_ood_auroc",
                 "ctmmean_augrc",
+                "ctmmean_ood_auroc",
                 "fdbd_augrc",
+                "fdbd_ood_auroc",
                 "nnguide_augrc",
+                "nnguide_ood_auroc",
                 "pca_recerror_augrc",
+                "pca_recerror_ood_auroc",
                 "global_proj_energy_augrc",
+                "global_proj_energy_ood_auroc",
                 "global_proj_ctmmean_augrc",
+                "global_proj_ctmmean_ood_auroc",
                 "global_proj_nnguide_augrc",
+                "global_proj_nnguide_ood_auroc",
                 "global_proj_pca_recerror_augrc",
+                "global_proj_pca_recerror_ood_auroc",
             ],
         )
         ood_summary["best_augrc"] = float(value)
-        ood_summary["best_is_geometry_aware"] = float(
-            best in {"ctm", "ctmmean", "fdbd", "nnguide", "mahalanobis", "pca_recerror"}
-        )
+        ood_summary["best_ood_auroc"] = float(best_ood_auroc)
         scores["experiments"][exp_name] = {"results": {method_name: ood_summary}}
         details["experiments"][exp_name] = {"best_method": best, "all_metrics": ood_metrics}
 
@@ -298,28 +319,6 @@ def merge_scores(base, update):
         base["experiments"].setdefault(exp_name, {"results": {}})
         base["experiments"][exp_name].setdefault("results", {}).update(exp_payload.get("results", {}))
     return base
-
-
-def maybe_add_projection(scores, details, method_name):
-    projection = {}
-    for exp_name in ["cifar10_near_ood", "cifar10_mid_ood"]:
-        metrics = scores["experiments"][exp_name]["results"][method_name]
-        for detector in ["ctmmean", "nnguide", "pca_recerror", "energy"]:
-            raw = metrics.get(f"{detector}_augrc")
-            projected = metrics.get(f"global_proj_{detector}_augrc")
-            if raw is not None and projected is not None:
-                projection[f"{exp_name}_{detector}_delta"] = raw - projected
-    detector_deltas = [value for key, value in projection.items() if key.endswith("_delta")]
-    selected_deltas = [
-        projection[key]
-        for key in ["cifar10_near_ood_ctmmean_delta", "cifar10_mid_ood_ctmmean_delta"]
-        if key in projection
-    ]
-    projection["mean_selected_delta"] = float(np.mean(selected_deltas)) if selected_deltas else 0.0
-    projection["improved_detector_count"] = float(sum(value > 0 for value in detector_deltas))
-    scores["experiments"].setdefault("projection_filtering_ablation", {"results": {}})
-    scores["experiments"]["projection_filtering_ablation"]["results"][method_name] = projection
-    details["experiments"]["projection_filtering_ablation"] = {"all_metrics": projection}
 
 
 def main():
@@ -349,8 +348,6 @@ def main():
 
     for path, method_name in entries:
         method_scores, details = evaluate_artifact(path, method_name)
-        if args.include_projection_ablation:
-            maybe_add_projection(method_scores, details, method_name)
         aggregate = merge_scores(aggregate, method_scores)
         detail_payload["methods"][method_name] = details
 
