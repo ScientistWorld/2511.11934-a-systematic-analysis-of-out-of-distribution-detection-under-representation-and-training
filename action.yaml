@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Corrected resubmission: train the 40-epoch Deep Gamblers CIFAR-10 CSF reproduction, verify the artifact is loss=deep_gambler with 11 logits, evaluate ID/OOD/projection targets, and compare scores."
+notes: "Rerun the 40-epoch Deep Gamblers CIFAR-10 CSF reproduction after fixing the reservation payout in the loss; fail the job if classifier accuracy remains trivial, then evaluate ID/OOD/projection targets."

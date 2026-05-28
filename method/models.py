@@ -50,9 +50,13 @@ class SmallVGG(nn.Module):
 
 
 def deep_gambler_loss(logits, labels, reward: float):
+    if reward <= 1.0:
+        raise ValueError("Deep Gamblers reward must be greater than 1 so abstention is not free.")
     probs = F.softmax(logits, dim=1)
     class_probs = probs[:, :-1]
     reservation = probs[:, -1]
     true_probs = class_probs.gather(1, labels[:, None]).squeeze(1)
-    wealth = reward * true_probs + reservation
-    return -torch.log(wealth.clamp_min(1e-12)).mean()
+    # The reservation probability is paid out at 1 / reward, matching the
+    # gambler's portfolio objective and preventing all-reservation collapse.
+    gain = true_probs + reservation / reward
+    return -torch.log(gain.clamp_min(1e-12)).mean()
