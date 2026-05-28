@@ -15,17 +15,28 @@ cd /home/user
 
 artifact="${ARTIFACT:-/home/user/results/cifar10_csf/artifacts.npz}"
 
-bash scripts/evaluate.sh "$artifact"
+bash scripts/download.sh
+EPOCHS="${EPOCHS:-100}" \
+TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" \
+EVAL_ITEMS="${EVAL_ITEMS:-5000}" \
+MODEL="${MODEL:-vgg13}" \
+LR="${LR:-0.05}" \
+REWARD="${REWARD:-12.0}" \
+bash scripts/method.sh deep_gambler
+
 python - <<'PY'
 import json
 import numpy as np
 
 artifact = np.load("/home/user/results/cifar10_csf/artifacts.npz", allow_pickle=False)
 loss = str(artifact["loss"])
+model = str(artifact["model_name"])
 weight_shape = tuple(artifact["classifier_weight"].shape)
 if loss != "deep_gambler" or weight_shape[0] != 11:
     raise SystemExit(f"expected Deep Gamblers artifact with 11 logits, got loss={loss}, weight_shape={weight_shape}")
-print(f"verified artifact training paradigm: {loss}, classifier_weight={weight_shape}")
+if model != "vgg13":
+    raise SystemExit(f"expected VGG-13-style artifact, got model={model}")
+print(f"verified artifact training paradigm: {loss}, model={model}, classifier_weight={weight_shape}")
 
 with open("/home/user/scoring/scores.json", "r", encoding="utf-8") as f:
     scores = json.load(f)

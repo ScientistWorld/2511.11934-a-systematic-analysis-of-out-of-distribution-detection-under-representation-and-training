@@ -17,6 +17,7 @@ eval_items="${EVAL_ITEMS:-5000}"
 optimizer="${OPTIMIZER:-sgd}"
 lr="${LR:-0.05}"
 reward="${REWARD:-12.0}"
+model="${MODEL:-vgg13}"
 
 python -m method.run_cifar10 \
   --loss "$loss" \
@@ -24,6 +25,7 @@ python -m method.run_cifar10 \
   --optimizer "$optimizer" \
   --lr "$lr" \
   --reward "$reward" \
+  --model "$model" \
   --train-items "$train_items" \
   --eval-items "$eval_items" \
   --output /home/user/results/cifar10_csf/artifacts.npz

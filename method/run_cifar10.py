@@ -8,7 +8,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from data.cifar_svhn import ArrayImageDataset, check_downloads, load_cifar10, load_cifar100, load_svhn_test
-from method.models import SmallVGG, deep_gambler_loss
+from method.models import build_model, deep_gambler_loss
 
 
 def parse_args():
@@ -23,6 +23,7 @@ def parse_args():
     parser.add_argument("--eval-items", type=int, default=5000)
     parser.add_argument("--loss", choices=["ce", "deep_gambler"], default="deep_gambler")
     parser.add_argument("--reward", type=float, default=12.0)
+    parser.add_argument("--model", choices=["small_vgg", "vgg13"], default="vgg13")
     parser.add_argument("--seed", type=int, default=7)
     return parser.parse_args()
 
@@ -109,7 +110,7 @@ def main():
     mid_dataset = ArrayImageDataset(mid_split.images, mid_split.labels, max_items=args.eval_items, seed=args.seed + 3)
 
     num_classes = 11 if args.loss == "deep_gambler" else 10
-    model = SmallVGG(num_classes=num_classes).to(device)
+    model = build_model(args.model, num_classes=num_classes).to(device)
     if args.optimizer == "sgd":
         optimizer = torch.optim.SGD(
             model.parameters(),
@@ -160,6 +161,7 @@ def main():
         classifier_bias=model.classifier.bias.detach().cpu().numpy(),
         loss=np.array(args.loss),
         reward=np.array(args.reward),
+        model_name=np.array(args.model),
     )
     print(f"wrote {output}", flush=True)
 

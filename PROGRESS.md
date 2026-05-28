@@ -48,6 +48,12 @@
   - External validation attempt 2 still saw the stale pre-repair `scores.json`; `scores.json` must be regenerated inside the container because the login-node Python environment lacks the evaluation dependencies.
   - The CPU-only re-evaluation job now also rejects regenerated ID scores outside the validator tolerance before any milestone above `method_runs` is reclaimed.
 
+## Current Status
+
+- The reliable milestone is `method_runs`: the paper's Deep Gamblers training paradigm, representation extraction, CSF computation, and method-independent evaluation all execute end-to-end.
+- The previous `core_claim` marker was premature because CIFAR-10 ID failure AUGRC remained 14.545 versus the 3.9132 paper target, and the next validation guard now rejects scores above 2x the paper target.
+- The next submitted job trains a VGG-13-style CIFAR CNN, matching the paper's CNN backbone family more closely than the earlier compact `SmallVGG`, and regenerates all scores including the native Deep Gamblers margin.
+
 ## Remaining
 
 - Reaching `core_claim` now requires the repaired evaluator to pass validation against the paper reference, or a stronger retraining run if the native Deep Gamblers margin is still insufficient.
@@ -71,3 +77,4 @@
 - The paper's CNN setting uses a VGG-13 classifier. This reproduction uses a smaller VGG-style CNN trained from scratch to preserve the representation/classifier/confidence-scoring procedure while fitting the first job budget.
 - The first job trains for fewer epochs and on a subset by default. This scales resources, not the procedure; the classifier is still trained from scratch and evaluated with the same confidence-ranking metric family.
 - The final Deep Gamblers run uses a tuned reward of 12.0 on the compact CNN to avoid reservation collapse while preserving the paper's abstention objective exactly.
+- The next run replaces the compact CNN with a VGG-13-style CIFAR backbone to better match the paper's scratch-CNN setup while preserving the same Deep Gamblers and CSF evaluation procedure.
