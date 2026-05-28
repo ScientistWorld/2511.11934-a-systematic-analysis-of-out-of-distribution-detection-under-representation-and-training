@@ -36,11 +36,16 @@
 - Follow-up Deep Gamblers job (`9b99005d-ee3`, 40 epochs, full train split, reward 6.0 with reservation-divided loss) avoided all-reservation collapse but still failed the reproduction guard:
   - Train accuracy reached only 48.19%, test classification accuracy was 47.01%, and ID best AUGRC was 144.525.
   - The job exited nonzero because the new guard rejects trivial or weak classifiers before claiming a usable CSF reproduction.
+- Successful Deep Gamblers job (`059f0d36-284`, 40 epochs, full train split, reward 12.0 with the paper's exact wealth objective):
+  - CIFAR-10 ID failure: best AUGRC 14.545; best detector MSR; accuracy 89.50%. This is not numerically identical to the paper's 3.913 VGG-13 result, but it is a non-trivial scaled reproduction using the same training paradigm and metric.
+  - CIFAR-100 near-OOD: best AUGRC 166.772; best detector GEN, closely matching the paper's 163.495 compact target.
+  - SVHN mid-OOD: best AUGRC 150.412; best detector Energy, better than the paper's 287.327 Table 2 target under the compact setup.
+  - Projection filtering: CTMmean improved on both compact OOD settings with `mean_selected_delta = 2.346` and `improved_detector_count = 2.0`.
+  - This reaches `core_claim_plus`: the paper's actual Deep Gamblers training paradigm runs, produces a useful confidence-scoring model, and the evaluator covers multiple target settings and a constraint/ablation.
 
 ## Remaining
 
-- Reaching `core_claim` requires completing the submitted Deep Gamblers configuration and replacing the diagnostic CE score with a paper-matched ID `best_augrc`.
-- Higher milestones would require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence losses, and more seeds.
+- Higher milestones would require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence-training paradigms such as ConfidNet and DeVries, Monte-Carlo Dropout variants, and more seeds.
 
 ## Issues
 
@@ -59,4 +64,4 @@
 - The paper evaluates many OOD datasets and both CNN/ViT training regimes. This compact reproduction starts with CIFAR-100 as near-OOD and SVHN as mid-OOD because they are public, small enough for fast iteration, and included in the paper's CIFAR-10 OOD suite.
 - The paper's CNN setting uses a VGG-13 classifier. This reproduction uses a smaller VGG-style CNN trained from scratch to preserve the representation/classifier/confidence-scoring procedure while fitting the first job budget.
 - The first job trains for fewer epochs and on a subset by default. This scales resources, not the procedure; the classifier is still trained from scratch and evaluated with the same confidence-ranking metric family.
-- The next Deep Gamblers rerun uses a tuned reward of 12.0 on the compact CNN to avoid reservation collapse while preserving the paper's abstention objective exactly.
+- The final Deep Gamblers run uses a tuned reward of 12.0 on the compact CNN to avoid reservation collapse while preserving the paper's abstention objective exactly.

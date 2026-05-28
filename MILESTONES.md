@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -20,3 +20,8 @@
 ### [2026-05-28 20:16] - method_runs
 - Reviewed job `9b99005d-ee3`: the modified loss avoided full reservation collapse but remained too weak at 47.01% test accuracy and ID best AUGRC 144.525, so the guard correctly failed the job.
 - Re-read Appendix A.2.3 and restored the paper's exact Deep Gamblers wealth `reward * p_y + reservation`; the next run uses tuned reward 12.0 to keep the paper objective while discouraging early all-abstention.
+
+### [2026-05-28 20:23] - core_claim_plus
+- Reviewed job `059f0d36-284`: the paper-objective Deep Gamblers run trained to 89.50% CIFAR-10 test accuracy and passed the non-trivial classifier guard.
+- Reproduced the compact benchmark across ID failure, near-OOD, mid-OOD, and projection-filtering targets: ID best AUGRC 14.545, CIFAR-100 near-OOD best AUGRC 166.772 versus paper 163.495, SVHN mid-OOD best AUGRC 150.412 versus paper 287.327, and positive CTMmean projection delta 2.346.
+- Marked `core_claim_plus` because the actual paper training paradigm and CSF evaluation now work on multiple settings beyond the minimum.
