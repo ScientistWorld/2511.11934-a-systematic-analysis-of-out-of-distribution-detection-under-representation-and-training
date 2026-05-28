@@ -3,62 +3,62 @@
     "cifar10_id_failure": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 69.99911111111109,
+          "best_augrc": 13.912120000000002,
           "best_is_probabilistic": 1.0,
-          "classification_accuracy": 0.7326666666666667,
-          "energy_augrc": 84.948,
-          "gen_augrc": 81.59766666666667,
-          "msr_augrc": 69.99911111111109
+          "classification_accuracy": 0.8972,
+          "energy_augrc": 18.41856,
+          "gen_augrc": 16.71148,
+          "msr_augrc": 14.019160000000003
         }
       }
     },
     "cifar10_mid_ood": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 237.97991666666667,
+          "best_augrc": 161.94089,
           "best_is_geometry_aware": 1.0,
-          "ctmmean_augrc": 237.97991666666667,
-          "energy_augrc": 273.90583333333336,
-          "fdbd_augrc": 269.99136111111113,
-          "global_proj_ctmmean_augrc": 238.05575,
-          "global_proj_nnguide_augrc": 256.774,
-          "global_proj_pca_recerror_augrc": 320.2101944444445,
-          "id_classification_accuracy": 0.7326666666666667,
-          "msr_augrc": 260.8850555555556,
-          "nnguide_augrc": 255.38352777777774,
-          "pca_recerror_augrc": 251.7585833333333
+          "ctmmean_augrc": 182.99096,
+          "energy_augrc": 162.97168000000002,
+          "fdbd_augrc": 170.41973,
+          "global_proj_ctmmean_augrc": 180.65112000000002,
+          "global_proj_nnguide_augrc": 162.1553,
+          "global_proj_pca_recerror_augrc": 275.13137,
+          "id_classification_accuracy": 0.8972,
+          "msr_augrc": 167.4623,
+          "nnguide_augrc": 161.94089,
+          "pca_recerror_augrc": 229.43708999999998
         }
       }
     },
     "cifar10_near_ood": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 243.56697222222223,
+          "best_augrc": 180.26700000000002,
           "best_is_geometry_aware": 0.0,
-          "ctmmean_augrc": 259.93874999999997,
-          "energy_augrc": 249.862,
-          "fdbd_augrc": 260.37041666666664,
-          "global_proj_ctmmean_augrc": 260.41999999999996,
-          "global_proj_nnguide_augrc": 248.51319444444445,
-          "global_proj_pca_recerror_augrc": 328.17027777777776,
-          "id_classification_accuracy": 0.7326666666666667,
-          "msr_augrc": 245.27986111111107,
-          "nnguide_augrc": 248.30227777777776,
-          "pca_recerror_augrc": 277.10369444444444
+          "ctmmean_augrc": 191.67426,
+          "energy_augrc": 181.77476,
+          "fdbd_augrc": 183.75562000000002,
+          "global_proj_ctmmean_augrc": 190.51004,
+          "global_proj_nnguide_augrc": 183.42305000000002,
+          "global_proj_pca_recerror_augrc": 286.79873,
+          "id_classification_accuracy": 0.8972,
+          "msr_augrc": 182.68060999999997,
+          "nnguide_augrc": 183.33847999999998,
+          "pca_recerror_augrc": 228.47163999999998
         }
       }
     },
     "projection_filtering_ablation": {
       "results": {
         "cnn_csf_reproduction": {
-          "cifar10_mid_ood_ctmmean_delta": -0.0758333333333212,
-          "cifar10_mid_ood_nnguide_delta": -1.3904722222222574,
-          "cifar10_mid_ood_pca_recerror_delta": -68.45161111111119,
-          "cifar10_near_ood_ctmmean_delta": -0.48124999999998863,
-          "cifar10_near_ood_nnguide_delta": -0.21091666666669084,
-          "cifar10_near_ood_pca_recerror_delta": -51.06658333333331,
-          "improved_detector_count": 0.0,
-          "mean_positive_delta": -20.27944444444446
+          "cifar10_mid_ood_ctmmean_delta": 2.339839999999981,
+          "cifar10_mid_ood_nnguide_delta": -0.2144100000000151,
+          "cifar10_mid_ood_pca_recerror_delta": -45.69428000000002,
+          "cifar10_near_ood_ctmmean_delta": 1.1642200000000003,
+          "cifar10_near_ood_nnguide_delta": -0.084570000000042,
+          "cifar10_near_ood_pca_recerror_delta": -58.32709,
+          "improved_detector_count": 2.0,
+          "mean_positive_delta": -16.802715000000017
         }
       }
     }

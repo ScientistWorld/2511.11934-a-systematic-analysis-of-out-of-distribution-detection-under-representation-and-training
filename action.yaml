@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Smoke-test the compact CIFAR-10 confidence-scoring reproduction: train the CNN, write artifacts, run evaluator, and compare scores."
+milestone: method_runs
+notes: "Run the improved full-data CIFAR-10 training recipe with augmentation and evaluate whether ID/near/mid confidence rankings support the core claim."
