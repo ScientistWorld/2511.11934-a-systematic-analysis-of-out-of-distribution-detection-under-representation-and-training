@@ -14,5 +14,11 @@ set -euo pipefail
 cd /home/user
 
 python -m data.cifar_svhn
-bash scripts/evaluate.sh /home/user/results/cifar10_csf/artifacts.npz
+EPOCHS="${EPOCHS:-40}" \
+TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" \
+EVAL_ITEMS="${EVAL_ITEMS:-10000}" \
+OPTIMIZER="${OPTIMIZER:-sgd}" \
+LR="${LR:-0.05}" \
+REWARD="${REWARD:-2.2}" \
+bash scripts/method.sh deep_gambler
 python validate.py --compare

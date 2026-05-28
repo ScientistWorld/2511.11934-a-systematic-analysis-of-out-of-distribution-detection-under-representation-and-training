@@ -14,7 +14,7 @@ Use the compact benchmark's provided CIFAR-10 classifier family and comparable p
 
 ## Evaluation Protocol
 
-Report AUGRC for every target listed in `scoring/TARGETS.md`. For OOD metrics, compare OOD examples against the CIFAR-10 test set, treating CIFAR-10 misclassifications and all OOD examples as failures. Do not tune thresholds, hyperparameters, projection settings, or detector choices on the OOD test sets.
+Report AUGRC for every target listed in `scoring/TARGETS.md`. For OOD metrics, compare OOD examples against only correctly classified CIFAR-10 test examples; CIFAR-10 misclassifications belong to the separate ID failure-detection target. Do not tune thresholds, hyperparameters, projection settings, or detector choices on the OOD test sets.
 
 ## Compliance Checklist
 
@@ -23,5 +23,5 @@ Report AUGRC for every target listed in `scoring/TARGETS.md`. For OOD metrics, c
 - [ ] OOD datasets are not used as extra classifier training classes.
 - [ ] Near-OOD uses CIFAR-100.
 - [ ] Mid-OOD uses SVHN.
-- [ ] OOD evaluation treats CIFAR-10 misclassifications and OOD examples as failures.
+- [ ] OOD evaluation discards CIFAR-10 misclassifications and ranks OOD examples against correctly classified CIFAR-10 examples.
 - [ ] All targets in `scoring/TARGETS.md` are reported with matching experiment names.

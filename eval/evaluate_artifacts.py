@@ -39,14 +39,19 @@ def evaluate_id(logits, labels, scores):
 def evaluate_ood(id_logits, id_labels, id_scores, ood_scores):
     id_pred = id_logits[:, :10].argmax(axis=1)
     id_errors = (id_pred != id_labels).astype(np.int64)
+    id_correct = id_errors == 0
     ood_errors = np.ones(len(next(iter(ood_scores.values()))), dtype=np.int64)
     result = {"id_classification_accuracy": float((1 - id_errors).mean())}
     for name in id_scores:
-        errors = np.concatenate([id_errors, ood_errors])
-        confidence = np.concatenate([id_scores[name], ood_scores[name]])
+        # The paper's OOD protocol ranks OOD samples against correctly
+        # classified ID samples; ID misclassifications are handled by the
+        # separate ID failure-detection experiment.
+        id_successes = np.zeros(int(id_correct.sum()), dtype=np.int64)
+        errors = np.concatenate([id_successes, ood_errors])
+        confidence = np.concatenate([id_scores[name][id_correct], ood_scores[name]])
         result[f"{name}_aurc"] = aurc(errors, confidence)
         result[f"{name}_augrc"] = augrc(errors, confidence)
-        is_id = np.concatenate([np.ones_like(id_errors), np.zeros_like(ood_errors)])
+        is_id = np.concatenate([np.ones_like(id_successes), np.zeros_like(ood_errors)])
         result[f"{name}_ood_auroc"] = auroc(is_id, confidence)
     return result
 

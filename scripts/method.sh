@@ -16,12 +16,14 @@ train_items="${TRAIN_ITEMS:-50000}"
 eval_items="${EVAL_ITEMS:-5000}"
 optimizer="${OPTIMIZER:-sgd}"
 lr="${LR:-0.05}"
+reward="${REWARD:-2.2}"
 
 python -m method.run_cifar10 \
   --loss "$loss" \
   --epochs "$epochs" \
   --optimizer "$optimizer" \
   --lr "$lr" \
+  --reward "$reward" \
   --train-items "$train_items" \
   --eval-items "$eval_items" \
   --output /home/user/results/cifar10_csf/artifacts.npz

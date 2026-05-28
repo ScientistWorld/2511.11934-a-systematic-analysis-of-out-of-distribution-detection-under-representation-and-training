@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 0
+gpus: 1
 test: true
 milestone: method_runs
-notes: "CPU-only rerun of evaluation on the improved artifacts to regenerate scores.json with the corrected projection ablation metric and validate the gym."
+notes: "Train the paper-matched Deep Gamblers CIFAR-10 model and evaluate corrected OOD protocol to replace the stale CE scores."

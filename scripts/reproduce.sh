@@ -18,4 +18,4 @@ set -euo pipefail
 
 cd /home/user
 
-bash scripts/method.sh "${1:-ce}"
+bash scripts/method.sh "${1:-deep_gambler}"

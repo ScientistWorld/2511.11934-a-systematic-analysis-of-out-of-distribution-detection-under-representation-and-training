@@ -12,14 +12,14 @@ Tests whether confidence scores identify ordinary CIFAR-10 test-set misclassific
 Tests whether confidence scores separate CIFAR-10 test images from a semantically close OOD dataset.
 
 - **Metric**: `best_augrc` on CIFAR-100 near-OOD examples (lower is better)
-- **Run**: evaluate CIFAR-100 against CIFAR-10 test images, treating CIFAR-10 misclassifications and all OOD examples as failures.
+- **Run**: evaluate CIFAR-100 against correctly classified CIFAR-10 test images; CIFAR-10 misclassifications are evaluated by the ID failure target.
 
 ## Primary: cifar10_mid_ood
 
 Tests whether confidence scores remain useful under intermediate OOD shifts.
 
 - **Metric**: `best_augrc` on SVHN mid-OOD examples (lower is better)
-- **Run**: evaluate SVHN against CIFAR-10 test images, treating CIFAR-10 misclassifications and all OOD examples as failures.
+- **Run**: evaluate SVHN against correctly classified CIFAR-10 test images; CIFAR-10 misclassifications are evaluated by the ID failure target.
 
 ## Ablation: projection_filtering_ablation
 

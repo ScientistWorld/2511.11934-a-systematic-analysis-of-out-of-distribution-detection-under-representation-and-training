@@ -1,7 +1,7 @@
 {
   "experiments": {
     "cifar10_id_failure": {
-      "description": "CIFAR-10 in-distribution failure detection with AUGRC as in the paper's Table 2 CIFAR-10 test row.",
+      "description": "CIFAR-10 in-distribution failure detection with AUGRC as in the paper's Table 2 CIFAR-10 test row; the reported non-MCD best configuration uses the Deep Gamblers training paradigm.",
       "weight": 0.25,
       "primary_metric": "best_augrc",
       "metrics": {
