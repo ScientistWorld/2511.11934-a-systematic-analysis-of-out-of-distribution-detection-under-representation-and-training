@@ -4,7 +4,7 @@
 
 The benchmark asks whether an image classifier can attach a reliable confidence score to each prediction so that failures are ranked ahead of ordinary correct in-distribution predictions. The same scoring interface must cover two cases: in-distribution misclassification detection on CIFAR-10 test images, and out-of-distribution detection when CIFAR-10 is the in-distribution label space and held-out image datasets are presented as unknown inputs.
 
-The minimal reproduction focuses on a compact CIFAR-10 benchmark with three shift regimes. Near-OOD uses semantically close natural-image datasets, mid-OOD uses intermediate image/domain shifts, and the ablation checks whether the designated benchmark variant improves the intended confidence-ranking behavior.
+The minimal reproduction focuses on a compact CIFAR-10 benchmark with three scored settings: ID failure detection, near-OOD detection with semantically close natural-image data, and mid-OOD detection with a stronger but still image-like domain shift.
 
 ## Why It Matters
 

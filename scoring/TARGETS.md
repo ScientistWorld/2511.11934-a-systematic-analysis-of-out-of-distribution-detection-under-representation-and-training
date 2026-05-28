@@ -4,7 +4,7 @@
 
 Tests whether confidence scores identify ordinary CIFAR-10 test-set misclassifications before they are accepted.
 
-- **Metric**: `augrc` (lower is better)
+- **Metric**: `best_augrc` (lower is better)
 - **Run**: evaluate confidence rankings on CIFAR-10 test predictions, treating incorrect predictions as failures and correct predictions as accepted successes.
 
 ## Primary: cifar10_near_ood

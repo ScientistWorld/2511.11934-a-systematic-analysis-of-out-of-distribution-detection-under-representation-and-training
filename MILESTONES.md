@@ -29,5 +29,9 @@
 - Strict validation rejected the unreproduced projection-filtering ablation because its primary metric did not match the paper reference.
 - Removed projection filtering from the default scored targets and made those deltas opt-in diagnostics until that secondary ablation is actually reproduced.
 
+### [2026-05-28 21:25] - core_claim_plus
+- Final verification confirmed the claimed milestone, artifact-based evaluation separation, download portability, and train/test score consistency.
+- Cleaned stale method-agnostic documentation that mentioned an unscored ablation target.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

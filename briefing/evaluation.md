@@ -14,8 +14,6 @@ Reference targets use the paper's CIFAR-10 non-MCD AUGRC results from Table 2 wh
 - Near-OOD with CIFAR-100 and TinyImageNet: 163.4954 and 149.7686 AUGRC, respectively.
 - Mid-OOD with iSUN, LSUN cropped, LSUN resized, and SVHN: 133.5868, 148.6756, 148.4497, and 287.3275 AUGRC, respectively.
 
-The ablation target is qualitative in the compact benchmark. The paper's clique/rank analysis reports that the designated variant can improve selected confidence scores in the mid-OOD setting. The reproduction should report both sides of the ablation rather than only the better one.
-
 ## Evaluation Protocol
 
 Train or load a CIFAR-10 classifier using the benchmark's fixed training and validation split. Select any confidence-score hyperparameters using only training/validation data. Evaluate ID failure detection on the CIFAR-10 test set by ranking correct versus incorrect CIFAR-10 predictions.

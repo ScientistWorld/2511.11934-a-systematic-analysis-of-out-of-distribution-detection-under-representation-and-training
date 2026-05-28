@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Validated packaged Deep Gamblers VGG-13 reproduction and CE baseline with python validate.py --compare; final milestone is core_claim_plus."
+notes: "Final verification passed; fixed minor documentation drift and confirmed core_claim_plus gym readiness."
