@@ -79,6 +79,10 @@
           "higher_is_better": false,
           "coefficient": 0.2
         },
+        "global_proj_energy_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
         "global_proj_nnguide_augrc": {
           "higher_is_better": false,
           "coefficient": 0.2
@@ -139,6 +143,10 @@
         "global_proj_ctmmean_augrc": {
           "higher_is_better": false,
           "coefficient": 0.3
+        },
+        "global_proj_energy_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
         },
         "global_proj_nnguide_augrc": {
           "higher_is_better": false,

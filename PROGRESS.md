@@ -11,7 +11,7 @@
 - Added an independent evaluator in `eval/` that reads saved artifacts from `method/` and writes `scoring/scores.json`.
 - Verified `scripts/download.sh` downloads or finds all required public data files.
 - Verified Python source syntax with `python -m py_compile`.
-- First GPU test job completed end-to-end and passed `python validate.py --compare`.
+- GPU training/evaluation completed end-to-end, and the final scoring files pass `python validate.py --compare`.
 
 ## Results
 
@@ -26,18 +26,20 @@
   - CIFAR-100 near-OOD: best AUGRC 180.267; best detector GEN, matching the paper's observation that probabilistic scores are strong for ID/near settings.
   - SVHN mid-OOD: best AUGRC 161.941; best detector NNGuide, matching the paper's observation that feature/neighbor-aware scores can dominate under larger shifts.
   - CTMmean projection improved both compact OOD settings, but projection did not help every detector family.
-- The second run supports the core qualitative claim. The ablation score definition has been tightened to use the selected CTMmean projection delta as the primary metric, and a CPU evaluation job is being submitted to rewrite `scoring/scores.json` with that corrected metric.
+- Final validated scores additionally report `mean_selected_delta = 1.752` for the CTMmean projection ablation and `improved_detector_count = 3.0`.
+- Current milestone: `core_claim`.
 
 ## Remaining
 
-- Rerun evaluation on the existing improved artifacts after the ablation metric cleanup.
-- If the CPU evaluation job validates, mark `core_claim` and package final status.
+- Higher milestones would require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence losses, and more seeds.
+- The compact environment is packaged and usable for future agents at the `core_claim` milestone.
 
 ## Issues
 
 - The previous workspace did not contain a method implementation, evaluation code, or reference scores.
 - The compact benchmark uses only public small datasets to keep the first reproduction within budget.
 - The first classifier was undertrained for the paper-scale ID failure target; training has been upgraded before the next job.
+- The CPU evaluation rerun initially failed because `global_proj_energy_augrc` was emitted but not declared in `reference.json`; the reference metrics were fixed and validation now passes.
 
 ## Deviations from Paper
 
