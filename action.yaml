@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
+action: pending
+gpus: 1
+test: false
 milestone: method_runs
-notes: "Validation fixed by removing the stale CE primary score; method is wired for Deep Gamblers, but core_claim is not claimed until that run produces a paper-matched AUGRC."
+notes: ""
