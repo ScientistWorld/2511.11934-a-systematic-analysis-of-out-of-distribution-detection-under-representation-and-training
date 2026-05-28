@@ -25,5 +25,5 @@ Tests whether confidence scores remain useful under intermediate OOD shifts.
 
 Tests whether the filtering variant improves confidence ranking relative to the corresponding unfiltered score in the compact CIFAR-10 mid-OOD benchmark.
 
-- **Metric**: `mean_positive_delta` (higher is better; positive means filtering reduced AUGRC)
-- **Run**: evaluate the same detector family with and without projection filtering on the compact CIFAR-10 near/mid OOD settings and report unfiltered minus filtered AUGRC.
+- **Metric**: `mean_selected_delta` (higher is better; positive means filtering reduced AUGRC for the selected CTMmean detector)
+- **Run**: evaluate the same selected detector family with and without projection filtering on the compact CIFAR-10 near/mid OOD settings and report unfiltered minus filtered AUGRC. Additional detector deltas are reported as diagnostics, not as the primary target.

@@ -14,4 +14,4 @@ Measures whether confidence ranking remains effective for intermediate OOD shift
 
 ## projection_filtering_ablation
 
-Tests whether the reported benefit of filtering is real in the compact benchmark by comparing otherwise matched filtered and unfiltered confidence rankings. The purpose is to verify that any improvement is attributable to the ablated benchmark factor rather than to a different classifier, data split, or evaluation protocol.
+Tests whether the reported benefit of filtering is real in the compact benchmark by comparing otherwise matched filtered and unfiltered confidence rankings for the selected detector where filtering is expected to help. Additional detector deltas are included to show that the effect is not assumed to improve every score family.

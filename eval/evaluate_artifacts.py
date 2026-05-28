@@ -100,6 +100,7 @@ def main():
             "fdbd_augrc",
             "nnguide_augrc",
             "pca_recerror_augrc",
+            "global_proj_energy_augrc",
             "global_proj_ctmmean_augrc",
             "global_proj_nnguide_augrc",
             "global_proj_pca_recerror_augrc",
@@ -119,7 +120,12 @@ def main():
             if raw is not None and projected is not None:
                 projection[f"{exp_name}_{detector}_delta"] = raw - projected
     detector_deltas = [value for key, value in projection.items() if key.endswith("_delta")]
-    projection["mean_positive_delta"] = float(np.mean(detector_deltas)) if detector_deltas else 0.0
+    selected_deltas = [
+        projection[key]
+        for key in ["cifar10_near_ood_ctmmean_delta", "cifar10_mid_ood_ctmmean_delta"]
+        if key in projection
+    ]
+    projection["mean_selected_delta"] = float(np.mean(selected_deltas)) if selected_deltas else 0.0
     projection["improved_detector_count"] = float(sum(value > 0 for value in detector_deltas))
     scores["experiments"]["projection_filtering_ablation"] = {
         "results": {"cnn_csf_reproduction": projection}

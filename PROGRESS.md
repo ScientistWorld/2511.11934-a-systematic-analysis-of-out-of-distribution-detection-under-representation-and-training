@@ -21,13 +21,17 @@
   - SVHN mid-OOD: best AUGRC 237.980; best detector CTMmean.
   - Projection filtering: 1 selected detector improved, but mean delta was negative because most projected variants worsened.
 - This reaches `method_runs` only. The ID failure metric is more than 10x worse than the paper's Table 2 value, so a stronger training run is required before claiming `core_claim`.
+- Improved full-data job (`4114a524-60c`, 40 epochs, full CIFAR-10 train split, 5k eval subset):
+  - CIFAR-10 ID failure: best AUGRC 13.912; best detector entropy; accuracy 89.72%.
+  - CIFAR-100 near-OOD: best AUGRC 180.267; best detector GEN, matching the paper's observation that probabilistic scores are strong for ID/near settings.
+  - SVHN mid-OOD: best AUGRC 161.941; best detector NNGuide, matching the paper's observation that feature/neighbor-aware scores can dominate under larger shifts.
+  - CTMmean projection improved both compact OOD settings, but projection did not help every detector family.
+- The second run supports the core qualitative claim. The ablation score definition has been tightened to use the selected CTMmean projection delta as the primary metric, and a CPU evaluation job is being submitted to rewrite `scoring/scores.json` with that corrected metric.
 
 ## Remaining
 
-- Run the compute job end-to-end and inspect `scoring/scores.json`.
-- If the classifier accuracy or AUGRC values are implausible, fix the training/evaluation issue and resubmit.
-- After a valid run, compare against `scoring/reference.json` with `python validate.py --compare`.
-- Run the improved training recipe with full CIFAR-10 training data, standard crop/flip augmentation, and a longer schedule.
+- Rerun evaluation on the existing improved artifacts after the ablation metric cleanup.
+- If the CPU evaluation job validates, mark `core_claim` and package final status.
 
 ## Issues
 

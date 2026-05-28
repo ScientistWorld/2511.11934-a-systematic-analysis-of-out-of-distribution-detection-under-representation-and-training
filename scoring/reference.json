@@ -5,12 +5,30 @@
       "weight": 0.25,
       "primary_metric": "best_augrc",
       "metrics": {
-        "best_augrc": {"higher_is_better": false, "coefficient": 1.0},
-        "classification_accuracy": {"higher_is_better": true, "coefficient": 0.2},
-        "msr_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "gen_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "energy_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "best_is_probabilistic": {"higher_is_better": true, "coefficient": 0.2}
+        "best_augrc": {
+          "higher_is_better": false,
+          "coefficient": 1.0
+        },
+        "classification_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "msr_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "gen_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "energy_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "best_is_probabilistic": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        }
       },
       "results": {
         "cnn_csf_reproduction": {
@@ -25,18 +43,54 @@
       "weight": 0.3,
       "primary_metric": "best_augrc",
       "metrics": {
-        "best_augrc": {"higher_is_better": false, "coefficient": 1.0},
-        "id_classification_accuracy": {"higher_is_better": true, "coefficient": 0.2},
-        "msr_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "energy_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "ctmmean_augrc": {"higher_is_better": false, "coefficient": 0.3},
-        "fdbd_augrc": {"higher_is_better": false, "coefficient": 0.3},
-        "nnguide_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "pca_recerror_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "global_proj_ctmmean_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "global_proj_nnguide_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "global_proj_pca_recerror_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "best_is_geometry_aware": {"higher_is_better": true, "coefficient": 0.2}
+        "best_augrc": {
+          "higher_is_better": false,
+          "coefficient": 1.0
+        },
+        "id_classification_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "msr_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "energy_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "ctmmean_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.3
+        },
+        "fdbd_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.3
+        },
+        "nnguide_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "pca_recerror_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "global_proj_ctmmean_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "global_proj_nnguide_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "global_proj_pca_recerror_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "best_is_geometry_aware": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        }
       },
       "results": {
         "cnn_csf_reproduction": {
@@ -50,18 +104,54 @@
       "weight": 0.3,
       "primary_metric": "best_augrc",
       "metrics": {
-        "best_augrc": {"higher_is_better": false, "coefficient": 1.0},
-        "id_classification_accuracy": {"higher_is_better": true, "coefficient": 0.2},
-        "msr_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "energy_augrc": {"higher_is_better": false, "coefficient": 0.3},
-        "ctmmean_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "fdbd_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "nnguide_augrc": {"higher_is_better": false, "coefficient": 0.4},
-        "pca_recerror_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "global_proj_ctmmean_augrc": {"higher_is_better": false, "coefficient": 0.3},
-        "global_proj_nnguide_augrc": {"higher_is_better": false, "coefficient": 0.3},
-        "global_proj_pca_recerror_augrc": {"higher_is_better": false, "coefficient": 0.2},
-        "best_is_geometry_aware": {"higher_is_better": true, "coefficient": 0.2}
+        "best_augrc": {
+          "higher_is_better": false,
+          "coefficient": 1.0
+        },
+        "id_classification_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "msr_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "energy_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.3
+        },
+        "ctmmean_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "fdbd_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "nnguide_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.4
+        },
+        "pca_recerror_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "global_proj_ctmmean_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.3
+        },
+        "global_proj_nnguide_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.3
+        },
+        "global_proj_pca_recerror_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.2
+        },
+        "best_is_geometry_aware": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        }
       },
       "results": {
         "cnn_csf_reproduction": {
@@ -73,24 +163,54 @@
     "projection_filtering_ablation": {
       "description": "Ablation measuring whether global PCA projection improves selected detector AUGRC values relative to their unfiltered counterparts.",
       "weight": 0.15,
-      "primary_metric": "mean_positive_delta",
+      "primary_metric": "mean_selected_delta",
       "metrics": {
-        "mean_positive_delta": {"higher_is_better": true, "coefficient": 1.0},
-        "improved_detector_count": {"higher_is_better": true, "coefficient": 0.5},
-        "cifar10_near_ood_ctmmean_delta": {"higher_is_better": true, "coefficient": 0.2},
-        "cifar10_near_ood_nnguide_delta": {"higher_is_better": true, "coefficient": 0.2},
-        "cifar10_near_ood_pca_recerror_delta": {"higher_is_better": true, "coefficient": 0.2},
-        "cifar10_near_ood_energy_delta": {"higher_is_better": true, "coefficient": 0.1},
-        "cifar10_mid_ood_ctmmean_delta": {"higher_is_better": true, "coefficient": 0.3},
-        "cifar10_mid_ood_nnguide_delta": {"higher_is_better": true, "coefficient": 0.3},
-        "cifar10_mid_ood_pca_recerror_delta": {"higher_is_better": true, "coefficient": 0.2},
-        "cifar10_mid_ood_energy_delta": {"higher_is_better": true, "coefficient": 0.1}
+        "mean_selected_delta": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "improved_detector_count": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "cifar10_near_ood_ctmmean_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "cifar10_near_ood_nnguide_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "cifar10_near_ood_pca_recerror_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "cifar10_near_ood_energy_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.1
+        },
+        "cifar10_mid_ood_ctmmean_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "cifar10_mid_ood_nnguide_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "cifar10_mid_ood_pca_recerror_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "cifar10_mid_ood_energy_delta": {
+          "higher_is_better": true,
+          "coefficient": 0.1
+        }
       },
       "results": {
         "cnn_csf_reproduction": {
           "type": "proposed",
-          "mean_positive_delta": 0.0,
-          "improved_detector_count": 1.0
+          "improved_detector_count": 1.0,
+          "mean_selected_delta": 0.0
         }
       }
     }
