@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "CPU-only re-evaluation of the existing Deep Gamblers artifact after adding the paper's native abstention margin score; run validate.py --compare before reclaiming core_claim."
+notes: "CPU-only container re-evaluation of the existing Deep Gamblers artifact to regenerate scores.json with the abstention-margin score and validation guard."
