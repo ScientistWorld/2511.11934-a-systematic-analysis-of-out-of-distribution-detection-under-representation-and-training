@@ -33,3 +33,4 @@
 - Kept the milestone at `method_runs`; the implementation and evaluation run, but the paper-matched Deep Gamblers score has not completed in this workspace state.
 
 ## Stop Justification
+- Completed at milestone `core_claim`.
