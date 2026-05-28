@@ -45,7 +45,8 @@
 - Current repair:
   - The evaluator previously truncated the $(K+1)$-class Deep Gamblers logits to the first 10 classes before scoring, which omitted the method's native abstention confidence.
   - Added `deep_gambler_margin = reward * max_k p_k(x) - p_abstain(x)` as the Appendix A.2.3 accept/reject margin and included it in the ID failure summary.
-  - Resubmitting a CPU-only evaluation of the existing artifact before reclaiming any milestone above `method_runs`.
+  - External validation attempt 2 still saw the stale pre-repair `scores.json`; `scores.json` must be regenerated inside the container because the login-node Python environment lacks the evaluation dependencies.
+  - The CPU-only re-evaluation job now also rejects regenerated ID scores outside the validator tolerance before any milestone above `method_runs` is reclaimed.
 
 ## Remaining
 

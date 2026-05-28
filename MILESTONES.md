@@ -30,3 +30,7 @@
 - External validation rejected the `core_claim_plus` milestone because the ID failure primary metric was 3.72x away from the paper's Table 2 value.
 - Audited the evaluator and found it discarded the Deep Gamblers abstention logit before scoring, so the paper paradigm's native accept/reject margin was not included in the CSF pool.
 - Added the Deep Gamblers margin score and resubmitting a CPU-only re-evaluation of the existing artifact before claiming `core_claim`.
+
+### [2026-05-28 20:22] - method_runs
+- External validation attempt 2 still read the stale `scores.json` with ID best AUGRC 14.545 and no regenerated Deep Gamblers margin score.
+- Tightened the CPU re-evaluation job so it fails if the regenerated ID best AUGRC remains outside the validator tolerance, keeping the milestone at `method_runs` until the fixed evaluator produces accepted scores.

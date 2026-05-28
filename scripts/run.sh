@@ -37,5 +37,14 @@ print(f"verified non-trivial Deep Gamblers classifier accuracy: {accuracy:.4f}")
 if "deep_gambler_margin_augrc" not in method_scores:
     raise SystemExit("missing Deep Gamblers native confidence margin score")
 print(f"verified Deep Gamblers native margin AUGRC: {method_scores['deep_gambler_margin_augrc']:.4f}")
+best_augrc = float(method_scores["best_augrc"])
+paper_id_target = 3.9132
+validator_limit = 2.0 * paper_id_target
+if best_augrc >= validator_limit:
+    raise SystemExit(
+        "ID failure best_augrc is still outside the validation tolerance: "
+        f"{best_augrc:.4f} >= {validator_limit:.4f}"
+    )
+print(f"verified ID failure best AUGRC within validation tolerance: {best_augrc:.4f}")
 PY
 python validate.py --compare
