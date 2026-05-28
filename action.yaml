@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: core_claim_plus
-notes: "CPU-only validation of the fixed reference.json declarations for the already-trained VGG-13 CE baseline and preserved Deep Gamblers core-claim scores."
+notes: "Reproduced the core Deep Gamblers/CSF claim on CIFAR-10 ID failure plus CIFAR-100 and SVHN OOD settings; CE baseline scored; validation passes. Projection filtering and the wider paper matrix remain open, so stopping at core_claim_plus."

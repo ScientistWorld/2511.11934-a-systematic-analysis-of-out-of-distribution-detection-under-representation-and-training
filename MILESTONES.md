@@ -21,5 +21,9 @@
 - VGG-13 cross-entropy baseline trained and scored successfully, adding a non-abstention baseline to `scores.json`.
 - The job failed only at validation because the new baseline method was not declared in `reference.json`; this has been fixed without adding paper values that the paper does not report for CE.
 
+### [2026-05-28 21:02] - core_claim_plus
+- CPU-only validation job confirmed the fixed `reference.json` declarations, preserved Deep Gamblers VGG-13 core-claim scores, and accepted the appended CE baseline scores.
+- Final packaged state validates with the method/evaluation separation intact: `eval/` scores saved artifacts and does not import `method/`.
+
 ## Stop Justification
-- Not stopped; next action reruns validation only to confirm the CE baseline packaging fix.
+- Stopped at `core_claim_plus`: the core ID failure-detection claim and two compact OOD settings are reproduced with the paper's Deep Gamblers training paradigm and confidence-score families, and a CE baseline is scored through the same evaluator. Higher milestones remain open because the projection-filtering ablation is not reliably reproduced and the wider paper matrix (additional OOD datasets, ViT, MCD, ConfidNet, DeVries, and more seeds) is not yet implemented.

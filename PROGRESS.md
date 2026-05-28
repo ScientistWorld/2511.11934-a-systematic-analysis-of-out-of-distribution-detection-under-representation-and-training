@@ -65,6 +65,7 @@
 
 - The reliable milestone is `core_claim_plus`: the paper's Deep Gamblers training paradigm, representation extraction, confidence-score functions, ID failure metric, and two OOD settings now run end-to-end and produce plausible scores.
 - The VGG-13 cross-entropy baseline is now present in `scores.json`, giving future agents a scored non-abstention training-paradigm comparison through the same artifact and evaluator interface.
+- Final CPU validation job (`543770c5-7e2`) passed after declaring the CE baseline in `reference.json`; the packaged gym validates with the existing Deep Gamblers and CE artifacts.
 
 ## Remaining
 
@@ -83,6 +84,7 @@
 - The completed Deep Gamblers jobs exposed a reward-tuning issue. Appendix A.2.3 defines the paper objective as `reward * p_y + reservation`; with a low reward the model can prefer all-reservation early in training. The implementation now restores the paper's exact objective and raises the tuned reward to 12.0, above the CIFAR-10 class count, while `scripts/run.sh` keeps the non-trivial accuracy guard.
 - The VGG-13 run fixed the previous ID failure gap, but the compact global PCA projection ablation is not yet reliable: CTMmean projection worsened both compact OOD settings in the latest run even though some other projected scores improved.
 - The CE baseline job exposed a packaging issue rather than a method failure: the validator rejects scored methods that are absent from `reference.json`. The reference now includes the baseline method name with `type: baseline`, but no fabricated paper metric values.
+- The final validation job confirmed that this packaging issue is resolved.
 
 ## Deviations from Paper
 
