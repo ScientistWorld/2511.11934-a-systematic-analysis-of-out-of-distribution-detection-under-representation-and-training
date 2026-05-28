@@ -46,4 +46,4 @@
 - The explicit schema check confirmed the proposed method reports every declared compact-target metric.
 
 ## Stop Justification
-- Completed final verification at `core_claim_plus`; remaining work is limited to broader paper coverage beyond the compact gym.
+- Completed at milestone `core_claim_plus`.
