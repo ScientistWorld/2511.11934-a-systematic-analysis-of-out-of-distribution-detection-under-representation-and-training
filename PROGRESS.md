@@ -41,10 +41,15 @@
   - CIFAR-100 near-OOD: best AUGRC 166.772; best detector GEN, closely matching the paper's 163.495 compact target.
   - SVHN mid-OOD: best AUGRC 150.412; best detector Energy, better than the paper's 287.327 Table 2 target under the compact setup.
   - Projection filtering: CTMmean improved on both compact OOD settings with `mean_selected_delta = 2.346` and `improved_detector_count = 2.0`.
-  - This reaches `core_claim_plus`: the paper's actual Deep Gamblers training paradigm runs, produces a useful confidence-scoring model, and the evaluator covers multiple target settings and a constraint/ablation.
+  - External validation later rejected the `core_claim_plus` claim because the ID failure primary metric was 3.72x away from the paper's Table 2 target.
+- Current repair:
+  - The evaluator previously truncated the $(K+1)$-class Deep Gamblers logits to the first 10 classes before scoring, which omitted the method's native abstention confidence.
+  - Added `deep_gambler_margin = reward * max_k p_k(x) - p_abstain(x)` as the Appendix A.2.3 accept/reject margin and included it in the ID failure summary.
+  - Resubmitting a CPU-only evaluation of the existing artifact before reclaiming any milestone above `method_runs`.
 
 ## Remaining
 
+- Reaching `core_claim` now requires the repaired evaluator to pass validation against the paper reference, or a stronger retraining run if the native Deep Gamblers margin is still insufficient.
 - Higher milestones would require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence-training paradigms such as ConfidNet and DeVries, Monte-Carlo Dropout variants, and more seeds.
 
 ## Issues

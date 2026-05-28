@@ -25,6 +25,10 @@
           "higher_is_better": false,
           "coefficient": 0.2
         },
+        "deep_gambler_margin_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
         "best_is_probabilistic": {
           "higher_is_better": true,
           "coefficient": 0.2

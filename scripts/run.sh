@@ -13,14 +13,9 @@ set -euo pipefail
 
 cd /home/user
 
-python -m data.cifar_svhn
-EPOCHS="${EPOCHS:-40}" \
-TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" \
-EVAL_ITEMS="${EVAL_ITEMS:-10000}" \
-OPTIMIZER="${OPTIMIZER:-sgd}" \
-LR="${LR:-0.05}" \
-REWARD="${REWARD:-12.0}" \
-bash scripts/method.sh deep_gambler
+artifact="${ARTIFACT:-/home/user/results/cifar10_csf/artifacts.npz}"
+
+bash scripts/evaluate.sh "$artifact"
 python - <<'PY'
 import json
 import numpy as np
@@ -34,9 +29,13 @@ print(f"verified artifact training paradigm: {loss}, classifier_weight={weight_s
 
 with open("/home/user/scoring/scores.json", "r", encoding="utf-8") as f:
     scores = json.load(f)
-accuracy = scores["experiments"]["cifar10_id_failure"]["results"]["cnn_csf_reproduction"]["classification_accuracy"]
+method_scores = scores["experiments"]["cifar10_id_failure"]["results"]["cnn_csf_reproduction"]
+accuracy = method_scores["classification_accuracy"]
 if accuracy < 0.75:
     raise SystemExit(f"Deep Gamblers classifier accuracy is too low for a valid CSF reproduction: {accuracy:.4f}")
 print(f"verified non-trivial Deep Gamblers classifier accuracy: {accuracy:.4f}")
+if "deep_gambler_margin_augrc" not in method_scores:
+    raise SystemExit("missing Deep Gamblers native confidence margin score")
+print(f"verified Deep Gamblers native margin AUGRC: {method_scores['deep_gambler_margin_augrc']:.4f}")
 PY
 python validate.py --compare

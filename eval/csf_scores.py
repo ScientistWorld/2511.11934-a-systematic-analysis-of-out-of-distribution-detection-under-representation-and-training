@@ -28,7 +28,7 @@ def transform_pca(features, pca):
     return centered @ components.T @ components + pca["mean"]
 
 
-def fit_geometry(train_features, train_labels, train_logits, weight, bias):
+def fit_geometry(train_features, train_labels, train_logits, weight, bias, reward=None):
     weight, bias = _classifier_slices(weight, bias)
     labels = np.asarray(train_labels)
     classes = np.arange(weight.shape[0])
@@ -54,6 +54,7 @@ def fit_geometry(train_features, train_labels, train_logits, weight, bias):
         "pca": pca,
         "nn_features": norm_train,
         "nn_base": train_conf,
+        "dg_reward": reward,
     }
 
 
@@ -68,6 +69,7 @@ def _cosine_to_bank(features, bank):
 
 
 def compute_scores(logits, features, geometry, prefix=""):
+    original_logits = logits
     logits = logits[:, : geometry["weight"].shape[0]]
     probs = softmax(logits, axis=1)
     sorted_probs = -np.sort(-probs, axis=1)
@@ -81,6 +83,14 @@ def compute_scores(logits, features, geometry, prefix=""):
         f"{prefix}gen": -np.sum((top_m**gamma) * ((1.0 - top_m) ** gamma), axis=1),
         f"{prefix}entropy": np.sum(probs * np.log(np.maximum(probs, EPS)), axis=1),
     }
+    if prefix == "" and original_logits.shape[1] == geometry["weight"].shape[0] + 1:
+        full_probs = softmax(original_logits, axis=1)
+        class_conf = full_probs[:, : geometry["weight"].shape[0]].max(axis=1)
+        reservation = full_probs[:, -1]
+        reward = geometry.get("dg_reward") or 1.0
+        # Deep Gamblers accepts when o * max_k p_k(x) > p_abstain(x).
+        # The signed margin is the method's native confidence score.
+        scores["deep_gambler_margin"] = reward * class_conf - reservation
 
     cos_weight = _cosine_to_bank(features, geometry["weight"])
     cos_means = _cosine_to_bank(features, geometry["class_means"])

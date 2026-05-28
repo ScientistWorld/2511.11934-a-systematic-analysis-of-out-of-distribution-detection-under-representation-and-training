@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim_plus
-notes: "Reached core_claim_plus: the paper-objective Deep Gamblers method trains to a non-trivial CIFAR-10 classifier and scores ID failure, CIFAR-100 near-OOD, SVHN mid-OOD, and projection-filtering targets through the reusable evaluator."
+action: submit
+gpus: 0
+test: true
+milestone: method_runs
+notes: "CPU-only re-evaluation of the existing Deep Gamblers artifact after adding the paper's native abstention margin score; run validate.py --compare before reclaiming core_claim."

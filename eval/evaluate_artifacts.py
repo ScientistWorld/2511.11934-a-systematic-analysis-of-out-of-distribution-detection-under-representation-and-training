@@ -72,7 +72,8 @@ def main():
     train_logits, train_features, train_labels = load_split(data, "train")
     weight = data["classifier_weight"]
     bias = data["classifier_bias"]
-    geometry = fit_geometry(train_features, train_labels, train_logits, weight, bias)
+    reward = float(data["reward"]) if "reward" in data.files else None
+    geometry = fit_geometry(train_features, train_labels, train_logits, weight, bias, reward=reward)
 
     split_scores = {}
     split_payload = {}
@@ -86,7 +87,10 @@ def main():
     test_logits, test_labels = split_payload["test"]
     id_metrics = evaluate_id(test_logits, test_labels, split_scores["test"])
     best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
-    id_summary = keep_metrics(id_metrics, ["classification_accuracy", "msr_augrc", "gen_augrc", "energy_augrc"])
+    id_summary = keep_metrics(
+        id_metrics,
+        ["classification_accuracy", "msr_augrc", "gen_augrc", "energy_augrc", "deep_gambler_margin_augrc"],
+    )
     id_summary["best_augrc"] = float(value)
     id_summary["best_is_probabilistic"] = float(best in {"msr", "gen", "entropy"})
     scores["experiments"]["cifar10_id_failure"] = {"results": {"cnn_csf_reproduction": id_summary}}

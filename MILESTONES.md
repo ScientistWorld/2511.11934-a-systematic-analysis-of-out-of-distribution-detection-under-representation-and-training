@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -25,3 +25,8 @@
 - Reviewed job `059f0d36-284`: the paper-objective Deep Gamblers run trained to 89.50% CIFAR-10 test accuracy and passed the non-trivial classifier guard.
 - Reproduced the compact benchmark across ID failure, near-OOD, mid-OOD, and projection-filtering targets: ID best AUGRC 14.545, CIFAR-100 near-OOD best AUGRC 166.772 versus paper 163.495, SVHN mid-OOD best AUGRC 150.412 versus paper 287.327, and positive CTMmean projection delta 2.346.
 - Marked `core_claim_plus` because the actual paper training paradigm and CSF evaluation now work on multiple settings beyond the minimum.
+
+### [2026-05-28 20:31] - method_runs
+- External validation rejected the `core_claim_plus` milestone because the ID failure primary metric was 3.72x away from the paper's Table 2 value.
+- Audited the evaluator and found it discarded the Deep Gamblers abstention logit before scoring, so the paper paradigm's native accept/reject margin was not included in the CSF pool.
+- Added the Deep Gamblers margin score and resubmitting a CPU-only re-evaluation of the existing artifact before claiming `core_claim`.
