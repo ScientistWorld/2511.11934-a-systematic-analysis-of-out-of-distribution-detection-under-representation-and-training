@@ -64,7 +64,7 @@ def load_svhn_test() -> ImageSplit:
 
 
 class ArrayImageDataset:
-    def __init__(self, images, labels, mean=None, std=None, max_items=None, seed=0):
+    def __init__(self, images, labels, mean=None, std=None, max_items=None, seed=0, augment=False):
         if max_items is not None and len(images) > max_items:
             rng = np.random.default_rng(seed)
             idx = rng.choice(len(images), size=max_items, replace=False)
@@ -74,6 +74,7 @@ class ArrayImageDataset:
         self.labels = labels
         self.mean = np.asarray(mean if mean is not None else [0.4914, 0.4822, 0.4465], dtype=np.float32)
         self.std = np.asarray(std if std is not None else [0.2470, 0.2435, 0.2616], dtype=np.float32)
+        self.augment = augment
 
     def __len__(self):
         return len(self.images)
@@ -81,7 +82,15 @@ class ArrayImageDataset:
     def __getitem__(self, index):
         import torch
 
-        image = self.images[index].astype(np.float32) / 255.0
+        image = self.images[index]
+        if self.augment:
+            padded = np.pad(image, ((4, 4), (4, 4), (0, 0)), mode="reflect")
+            top = np.random.randint(0, 9)
+            left = np.random.randint(0, 9)
+            image = padded[top : top + 32, left : left + 32]
+            if np.random.random() < 0.5:
+                image = image[:, ::-1]
+        image = np.ascontiguousarray(image).astype(np.float32) / 255.0
         image = (image - self.mean) / self.std
         tensor = torch.from_numpy(image.transpose(2, 0, 1)).float()
         return tensor, int(self.labels[index])

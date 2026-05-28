@@ -14,5 +14,5 @@ set -euo pipefail
 cd /home/user
 
 python -m data.cifar_svhn
-EPOCHS="${EPOCHS:-8}" TRAIN_ITEMS="${TRAIN_ITEMS:-30000}" EVAL_ITEMS="${EVAL_ITEMS:-3000}" bash scripts/method.sh ce
+EPOCHS="${EPOCHS:-40}" TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" EVAL_ITEMS="${EVAL_ITEMS:-5000}" bash scripts/method.sh ce
 python validate.py --compare

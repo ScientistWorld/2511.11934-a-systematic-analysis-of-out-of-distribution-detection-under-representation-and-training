@@ -11,21 +11,29 @@
 - Added an independent evaluator in `eval/` that reads saved artifacts from `method/` and writes `scoring/scores.json`.
 - Verified `scripts/download.sh` downloads or finds all required public data files.
 - Verified Python source syntax with `python -m py_compile`.
+- First GPU test job completed end-to-end and passed `python validate.py --compare`.
 
 ## Results
 
-- No reproduced scores yet. The first compute job is being submitted to train the compact CIFAR-10 classifier and evaluate the scoring functions.
+- First test job (`1dfbe099-554`, 8 epochs, 30k train subset, 3k eval subset):
+  - CIFAR-10 ID failure: best AUGRC 69.999; best detector MSR; accuracy 73.27%.
+  - CIFAR-100 near-OOD: best AUGRC 243.567; best detector entropy.
+  - SVHN mid-OOD: best AUGRC 237.980; best detector CTMmean.
+  - Projection filtering: 1 selected detector improved, but mean delta was negative because most projected variants worsened.
+- This reaches `method_runs` only. The ID failure metric is more than 10x worse than the paper's Table 2 value, so a stronger training run is required before claiming `core_claim`.
 
 ## Remaining
 
 - Run the compute job end-to-end and inspect `scoring/scores.json`.
 - If the classifier accuracy or AUGRC values are implausible, fix the training/evaluation issue and resubmit.
 - After a valid run, compare against `scoring/reference.json` with `python validate.py --compare`.
+- Run the improved training recipe with full CIFAR-10 training data, standard crop/flip augmentation, and a longer schedule.
 
 ## Issues
 
 - The previous workspace did not contain a method implementation, evaluation code, or reference scores.
 - The compact benchmark uses only public small datasets to keep the first reproduction within budget.
+- The first classifier was undertrained for the paper-scale ID failure target; training has been upgraded before the next job.
 
 ## Deviations from Paper
 

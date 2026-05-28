@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader
 
 from data.cifar_svhn import ArrayImageDataset, check_downloads, load_cifar10, load_cifar100, load_svhn_test
 from method.models import SmallVGG, deep_gambler_loss
@@ -16,7 +16,9 @@ def parse_args():
     parser.add_argument("--output", default="/home/user/results/cifar10_csf/artifacts.npz")
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch-size", type=int, default=256)
-    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--lr", type=float, default=0.05)
+    parser.add_argument("--optimizer", choices=["sgd", "adamw"], default="sgd")
+    parser.add_argument("--momentum", type=float, default=0.9)
     parser.add_argument("--train-items", type=int, default=50000)
     parser.add_argument("--eval-items", type=int, default=5000)
     parser.add_argument("--loss", choices=["ce", "deep_gambler"], default="ce")
@@ -82,13 +84,25 @@ def main():
     near_split = load_cifar100(train=False)
     mid_split = load_svhn_test()
 
-    train_dataset = ArrayImageDataset(train_split.images, train_split.labels, max_items=args.train_items, seed=args.seed)
-    val_len = max(1000, int(0.1 * len(train_dataset)))
-    train_len = len(train_dataset) - val_len
-    train_dataset, val_dataset = random_split(
-        train_dataset,
-        [train_len, val_len],
-        generator=torch.Generator().manual_seed(args.seed),
+    rng = np.random.default_rng(args.seed)
+    chosen = np.arange(len(train_split.images))
+    if args.train_items is not None and len(chosen) > args.train_items:
+        chosen = rng.choice(chosen, size=args.train_items, replace=False)
+    rng.shuffle(chosen)
+    val_len = max(1000, int(0.1 * len(chosen)))
+    val_idx = chosen[:val_len]
+    train_idx = chosen[val_len:]
+    train_dataset = ArrayImageDataset(
+        train_split.images[train_idx],
+        train_split.labels[train_idx],
+        seed=args.seed,
+        augment=True,
+    )
+    val_dataset = ArrayImageDataset(
+        train_split.images[val_idx],
+        train_split.labels[val_idx],
+        seed=args.seed,
+        augment=False,
     )
     test_dataset = ArrayImageDataset(test_split.images, test_split.labels, max_items=args.eval_items, seed=args.seed + 1)
     near_dataset = ArrayImageDataset(near_split.images, near_split.labels, max_items=args.eval_items, seed=args.seed + 2)
@@ -96,7 +110,16 @@ def main():
 
     num_classes = 11 if args.loss == "deep_gambler" else 10
     model = SmallVGG(num_classes=num_classes).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=5e-4)
+    if args.optimizer == "sgd":
+        optimizer = torch.optim.SGD(
+            model.parameters(),
+            lr=args.lr,
+            momentum=args.momentum,
+            weight_decay=5e-4,
+            nesterov=True,
+        )
+    else:
+        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=5e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
 
     history = []
