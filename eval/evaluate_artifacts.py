@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 
-from eval.csf_scores import compute_all_scores, fit_geometry
 from eval.metrics import aurc, augrc, auroc
 
 
@@ -24,6 +23,21 @@ def parse_args():
 
 def load_split(data, split):
     return data[f"{split}_logits"], data[f"{split}_features"], data[f"{split}_labels"]
+
+
+def load_scores(data, split):
+    name_key = f"{split}_score_names"
+    score_key = f"{split}_scores"
+    if name_key not in data.files or score_key not in data.files:
+        raise SystemExit(
+            f"Artifact is missing {name_key}/{score_key}; rerun scripts/method.sh "
+            "so the method writes confidence-score outputs before evaluation."
+        )
+    names = [str(name) for name in data[name_key]]
+    values = data[score_key]
+    if values.ndim != 2 or values.shape[1] != len(names):
+        raise SystemExit(f"Malformed score matrix for {split}: {values.shape} vs {len(names)} names")
+    return {name: values[:, i] for i, name in enumerate(names)}
 
 
 def evaluate_id(logits, labels, scores):
@@ -62,25 +76,23 @@ def summarize_best(metrics, suffix):
     return best_method, candidates[best_method]
 
 
-def keep_metrics(metrics, names):
+def keep_metrics(metrics, names, required=()):
+    missing = [name for name in required if name not in metrics]
+    if missing:
+        raise SystemExit(f"Required metrics missing from artifact-derived scores: {', '.join(missing)}")
     return {name: float(metrics[name]) for name in names if name in metrics}
 
 
 def main():
     args = parse_args()
     data = np.load(args.artifact, allow_pickle=False)
-    train_logits, train_features, train_labels = load_split(data, "train")
-    weight = data["classifier_weight"]
-    bias = data["classifier_bias"]
-    reward = float(data["reward"]) if "reward" in data.files else None
-    geometry = fit_geometry(train_features, train_labels, train_logits, weight, bias, reward=reward)
 
     split_scores = {}
     split_payload = {}
     for split in ["test", "near", "mid"]:
         logits, features, labels = load_split(data, split)
         split_payload[split] = (logits, labels)
-        split_scores[split] = compute_all_scores(logits, features, geometry)
+        split_scores[split] = load_scores(data, split)
 
     scores = {"experiments": {}}
     details = {"experiments": {}}
@@ -89,7 +101,15 @@ def main():
     best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
     id_summary = keep_metrics(
         id_metrics,
-        ["classification_accuracy", "msr_augrc", "gen_augrc", "energy_augrc", "deep_gambler_margin_augrc"],
+        [
+            "classification_accuracy",
+            "msr_augrc",
+            "gen_augrc",
+            "energy_augrc",
+            "deep_gambler_margin_augrc",
+            "deep_gambler_reservation_augrc",
+        ],
+        required=["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"],
     )
     id_summary["best_augrc"] = float(value)
     id_summary["best_is_probabilistic"] = float(best in {"msr", "gen", "entropy"})

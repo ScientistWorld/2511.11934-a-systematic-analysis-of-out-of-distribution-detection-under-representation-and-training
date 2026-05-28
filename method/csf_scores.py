@@ -91,6 +91,8 @@ def compute_scores(logits, features, geometry, prefix=""):
         # Deep Gamblers accepts when o * max_k p_k(x) > p_abstain(x).
         # The signed margin is the method's native confidence score.
         scores["deep_gambler_margin"] = reward * class_conf - reservation
+        # Low reservation means the model is willing to gamble on a class.
+        scores["deep_gambler_reservation"] = 1.0 - reservation
 
     cos_weight = _cosine_to_bank(features, geometry["weight"])
     cos_means = _cosine_to_bank(features, geometry["class_means"])

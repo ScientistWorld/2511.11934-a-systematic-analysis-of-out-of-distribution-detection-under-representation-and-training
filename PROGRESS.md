@@ -45,6 +45,8 @@
 - Current repair:
   - The evaluator previously truncated the $(K+1)$-class Deep Gamblers logits to the first 10 classes before scoring, which omitted the method's native abstention confidence.
   - Added `deep_gambler_margin = reward * max_k p_k(x) - p_abstain(x)` as the Appendix A.2.3 accept/reject margin and included it in the ID failure summary.
+  - Continuation audit found a stricter gym issue: `eval/` was still computing the confidence-score functions itself. The CSF computation has now been moved into `method/`, and the evaluator fails on old artifacts that do not contain saved score matrices.
+  - Added the native reservation confidence `1 - p_abstain(x)` alongside the Deep Gamblers margin, so the ID failure target includes both a benefit metric and an abstention-related constraint/diagnostic from the paper's training paradigm.
   - External validation attempt 2 still saw the stale pre-repair `scores.json`; `scores.json` must be regenerated inside the container because the login-node Python environment lacks the evaluation dependencies.
   - The CPU-only re-evaluation job now also rejects regenerated ID scores outside the validator tolerance before any milestone above `method_runs` is reclaimed.
 
@@ -52,7 +54,7 @@
 
 - The reliable milestone is `method_runs`: the paper's Deep Gamblers training paradigm, representation extraction, CSF computation, and method-independent evaluation all execute end-to-end.
 - The previous `core_claim` marker was premature because CIFAR-10 ID failure AUGRC remained 14.545 versus the 3.9132 paper target, and the next validation guard now rejects scores above 2x the paper target.
-- The next submitted job trains a VGG-13-style CIFAR CNN, matching the paper's CNN backbone family more closely than the earlier compact `SmallVGG`, and regenerates all scores including the native Deep Gamblers margin.
+- The next submitted job trains a VGG-13-style CIFAR CNN, matching the paper's CNN backbone family more closely than the earlier compact `SmallVGG`, and regenerates all saved method-side scores including the native Deep Gamblers margin and reservation confidence.
 
 ## Remaining
 

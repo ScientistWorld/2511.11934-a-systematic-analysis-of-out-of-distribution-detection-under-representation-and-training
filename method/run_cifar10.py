@@ -8,6 +8,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from data.cifar_svhn import ArrayImageDataset, check_downloads, load_cifar10, load_cifar100, load_svhn_test
+from method.csf_scores import compute_all_scores, fit_geometry
 from method.models import build_model, deep_gambler_loss
 
 
@@ -74,6 +75,12 @@ def train_one_epoch(model, data_loader, optimizer, device, loss_name, reward):
     return {"loss": total_loss / total, "accuracy": total_correct / total}
 
 
+def pack_scores(scores):
+    names = np.asarray(sorted(scores), dtype="<U64")
+    values = np.stack([scores[name].astype(np.float32) for name in names], axis=1)
+    return names, values
+
+
 def main():
     args = parse_args()
     set_seed(args.seed)
@@ -137,6 +144,18 @@ def main():
     near_logits, near_features, near_labels = collect(model, loader(near_dataset, args.batch_size), device)
     mid_logits, mid_features, mid_labels = collect(model, loader(mid_dataset, args.batch_size), device)
 
+    geometry = fit_geometry(
+        train_features,
+        train_labels,
+        train_logits,
+        model.classifier.weight.detach().cpu().numpy(),
+        model.classifier.bias.detach().cpu().numpy(),
+        reward=args.reward,
+    )
+    test_score_names, test_scores = pack_scores(compute_all_scores(test_logits, test_features, geometry))
+    near_score_names, near_scores = pack_scores(compute_all_scores(near_logits, near_features, geometry))
+    mid_score_names, mid_scores = pack_scores(compute_all_scores(mid_logits, mid_features, geometry))
+
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": model.state_dict(), "args": vars(args), "history": history}, output.with_suffix(".pt"))
@@ -157,6 +176,12 @@ def main():
         mid_logits=mid_logits,
         mid_features=mid_features,
         mid_labels=mid_labels,
+        test_score_names=test_score_names,
+        test_scores=test_scores,
+        near_score_names=near_score_names,
+        near_scores=near_scores,
+        mid_score_names=mid_score_names,
+        mid_scores=mid_scores,
         classifier_weight=model.classifier.weight.detach().cpu().numpy(),
         classifier_bias=model.classifier.bias.detach().cpu().numpy(),
         loss=np.array(args.loss),

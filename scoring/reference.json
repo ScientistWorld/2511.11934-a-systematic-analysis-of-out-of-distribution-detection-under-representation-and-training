@@ -29,6 +29,10 @@
           "higher_is_better": false,
           "coefficient": 0.5
         },
+        "deep_gambler_reservation_augrc": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
         "best_is_probabilistic": {
           "higher_is_better": true,
           "coefficient": 0.2

@@ -15,7 +15,7 @@ cd /home/user
 
 artifact="${ARTIFACT:-/home/user/results/cifar10_csf/artifacts.npz}"
 
-bash scripts/download.sh
+python -m data.cifar_svhn
 EPOCHS="${EPOCHS:-100}" \
 TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" \
 EVAL_ITEMS="${EVAL_ITEMS:-5000}" \
@@ -45,9 +45,10 @@ accuracy = method_scores["classification_accuracy"]
 if accuracy < 0.75:
     raise SystemExit(f"Deep Gamblers classifier accuracy is too low for a valid CSF reproduction: {accuracy:.4f}")
 print(f"verified non-trivial Deep Gamblers classifier accuracy: {accuracy:.4f}")
-if "deep_gambler_margin_augrc" not in method_scores:
-    raise SystemExit("missing Deep Gamblers native confidence margin score")
-print(f"verified Deep Gamblers native margin AUGRC: {method_scores['deep_gambler_margin_augrc']:.4f}")
+for key in ["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"]:
+    if key not in method_scores:
+        raise SystemExit(f"missing Deep Gamblers native confidence score: {key}")
+    print(f"verified {key}: {method_scores[key]:.4f}")
 best_augrc = float(method_scores["best_augrc"])
 paper_id_target = 3.9132
 validator_limit = 2.0 * paper_id_target

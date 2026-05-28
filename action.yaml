@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Train a VGG-13-style CIFAR CNN with the paper's Deep Gamblers objective, regenerate CSF/AUGRC scores, and only pass if ID failure AUGRC is within the stricter validation tolerance."
+notes: "Train VGG-13 Deep Gamblers, save method-side CSF score matrices, run metric-only evaluation, and pass only if ID failure AUGRC is within validation tolerance."
