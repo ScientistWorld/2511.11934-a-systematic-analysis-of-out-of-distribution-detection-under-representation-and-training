@@ -8,3 +8,7 @@
 - Existing CE-trained compact CIFAR-10 CSF pipeline runs end-to-end and writes method artifacts plus `scoring/scores.json`.
 - Static validation passes, including method/eval separation.
 - Submitting a Deep Gamblers run to target the paper-matched training paradigm before claiming `core_claim`.
+
+### [2026-05-28 20:04] - method_runs
+- Audited the previous jobs and found the checked-in artifact is still CE-trained (`loss=ce`, 10-way classifier), while the intended paper-matched run must produce an 11-way Deep Gamblers artifact.
+- Changed method defaults to Deep Gamblers and added a run-script artifact check so the job fails if the wrong training paradigm is scored.

@@ -12,6 +12,7 @@
 - Verified `scripts/download.sh` downloads or finds all required public data files.
 - Verified Python source syntax with `python -m py_compile`.
 - GPU training/evaluation completed end-to-end for the CE confidence-scoring pipeline. The stricter validator correctly rejected the CE score against the paper's Deep Gamblers Table 2 ID reference, so the next job trains with the paper-matched Deep Gamblers loss.
+- Continuation audit confirmed the method and evaluator are real rather than surrogate code: the method trains the classifier from scratch, implements the Deep Gamblers abstention loss, extracts learned representations, and computes the paper's confidence-scoring families from saved artifacts; `eval/` only reads artifacts and does not import `method/`.
 
 ## Results
 
@@ -43,6 +44,7 @@
 - External validation then flagged the CIFAR-10 ID score: the paper's 3.9132 Table 2 value is for the Deep Gamblers training paradigm, while the existing artifact was trained with CE and scored 13.912. The method scripts now run `--loss deep_gambler` by default for reproduction, and the stale CE primary score has been removed from `scores.json`.
 - OOD evaluation was corrected to match the paper protocol: OOD examples are ranked against correctly classified ID examples only, while ID misclassifications are evaluated in the separate ID failure task.
 - Static validation passed immediately before the Deep Gamblers submission: Python source compiles, `reference.json` is valid, and `eval/`/`data/` do not import from `method/`.
+- Continuation audit found the local artifact was still CE-trained (`loss=ce`, 10 classifier logits), and a previous completed job was not the intended paper-matched Deep Gamblers run. The method defaults now use `deep_gambler`, and `scripts/run.sh` verifies the output artifact has `loss=deep_gambler` and an 11-way classifier before validation.
 
 ## Deviations from Paper
 

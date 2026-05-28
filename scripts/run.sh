@@ -21,4 +21,14 @@ OPTIMIZER="${OPTIMIZER:-sgd}" \
 LR="${LR:-0.05}" \
 REWARD="${REWARD:-2.2}" \
 bash scripts/method.sh deep_gambler
+python - <<'PY'
+import numpy as np
+
+artifact = np.load("/home/user/results/cifar10_csf/artifacts.npz", allow_pickle=False)
+loss = str(artifact["loss"])
+weight_shape = tuple(artifact["classifier_weight"].shape)
+if loss != "deep_gambler" or weight_shape[0] != 11:
+    raise SystemExit(f"expected Deep Gamblers artifact with 11 logits, got loss={loss}, weight_shape={weight_shape}")
+print(f"verified artifact training paradigm: {loss}, classifier_weight={weight_shape}")
+PY
 python validate.py --compare

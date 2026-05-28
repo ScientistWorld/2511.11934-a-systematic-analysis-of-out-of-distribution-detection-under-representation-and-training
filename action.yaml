@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run the paper-matched Deep Gamblers CIFAR-10 CSF reproduction: train from scratch, evaluate ID failure plus CIFAR-100/SVHN OOD, and validate scores."
+notes: "Corrected resubmission: train the 40-epoch Deep Gamblers CIFAR-10 CSF reproduction, verify the artifact is loss=deep_gambler with 11 logits, evaluate ID/OOD/projection targets, and compare scores."

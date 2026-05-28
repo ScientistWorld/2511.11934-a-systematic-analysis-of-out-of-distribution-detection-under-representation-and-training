@@ -10,7 +10,7 @@ set -euo pipefail
 
 cd /home/user
 
-loss="${1:-ce}"
+loss="${1:-deep_gambler}"
 epochs="${EPOCHS:-40}"
 train_items="${TRAIN_ITEMS:-50000}"
 eval_items="${EVAL_ITEMS:-5000}"
