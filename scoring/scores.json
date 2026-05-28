@@ -1,0 +1,66 @@
+{
+  "experiments": {
+    "cifar10_id_failure": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 69.99911111111109,
+          "best_is_probabilistic": 1.0,
+          "classification_accuracy": 0.7326666666666667,
+          "energy_augrc": 84.948,
+          "gen_augrc": 81.59766666666667,
+          "msr_augrc": 69.99911111111109
+        }
+      }
+    },
+    "cifar10_mid_ood": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 237.97991666666667,
+          "best_is_geometry_aware": 1.0,
+          "ctmmean_augrc": 237.97991666666667,
+          "energy_augrc": 273.90583333333336,
+          "fdbd_augrc": 269.99136111111113,
+          "global_proj_ctmmean_augrc": 238.05575,
+          "global_proj_nnguide_augrc": 256.774,
+          "global_proj_pca_recerror_augrc": 320.2101944444445,
+          "id_classification_accuracy": 0.7326666666666667,
+          "msr_augrc": 260.8850555555556,
+          "nnguide_augrc": 255.38352777777774,
+          "pca_recerror_augrc": 251.7585833333333
+        }
+      }
+    },
+    "cifar10_near_ood": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 243.56697222222223,
+          "best_is_geometry_aware": 0.0,
+          "ctmmean_augrc": 259.93874999999997,
+          "energy_augrc": 249.862,
+          "fdbd_augrc": 260.37041666666664,
+          "global_proj_ctmmean_augrc": 260.41999999999996,
+          "global_proj_nnguide_augrc": 248.51319444444445,
+          "global_proj_pca_recerror_augrc": 328.17027777777776,
+          "id_classification_accuracy": 0.7326666666666667,
+          "msr_augrc": 245.27986111111107,
+          "nnguide_augrc": 248.30227777777776,
+          "pca_recerror_augrc": 277.10369444444444
+        }
+      }
+    },
+    "projection_filtering_ablation": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "cifar10_mid_ood_ctmmean_delta": -0.0758333333333212,
+          "cifar10_mid_ood_nnguide_delta": -1.3904722222222574,
+          "cifar10_mid_ood_pca_recerror_delta": -68.45161111111119,
+          "cifar10_near_ood_ctmmean_delta": -0.48124999999998863,
+          "cifar10_near_ood_nnguide_delta": -0.21091666666669084,
+          "cifar10_near_ood_pca_recerror_delta": -51.06658333333331,
+          "improved_detector_count": 0.0,
+          "mean_positive_delta": -20.27944444444446
+        }
+      }
+    }
+  }
+}
