@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Made downloads and method/eval paths repo-relative; verified public dataset URLs and validation checks."
+notes: "Validated packaged Deep Gamblers VGG-13 reproduction and CE baseline with python validate.py --compare; final milestone is core_claim_plus."
