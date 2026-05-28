@@ -11,11 +11,30 @@
 # You can decide what this baseline script should do yourself.
 #
 # Usage:
-#   bash scripts/baseline.sh <name>
+#   bash scripts/baseline.sh [ce]
 
 set -euo pipefail
 
 cd /home/user
 
-artifact="${1:-/home/user/results/cifar10_csf/artifacts.npz}"
-bash scripts/evaluate.sh "$artifact"
+baseline="${1:-ce}"
+case "$baseline" in
+  ce)
+    output="${OUTPUT:-/home/user/results/cifar10_csf/ce_artifacts.npz}"
+    method_name="${METHOD_NAME:-vgg13_ce_baseline}"
+    python -m baseline.run_ce \
+      --epochs "${EPOCHS:-100}" \
+      --optimizer "${OPTIMIZER:-sgd}" \
+      --lr "${LR:-0.05}" \
+      --reward "${REWARD:-12.0}" \
+      --model "${MODEL:-vgg13}" \
+      --train-items "${TRAIN_ITEMS:-50000}" \
+      --eval-items "${EVAL_ITEMS:-5000}" \
+      --output "$output"
+    APPEND="${APPEND:-1}" bash scripts/evaluate.sh "$output" "$method_name"
+    ;;
+  *)
+    echo "Unknown baseline: $baseline" >&2
+    exit 2
+    ;;
+esac

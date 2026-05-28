@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Train VGG-13 Deep Gamblers, save method-side CSF score matrices, run metric-only evaluation, and pass only if ID failure AUGRC is within validation tolerance."
+milestone: core_claim_plus
+notes: "Add a VGG-13 cross-entropy baseline through the baseline/ wrapper, append its scores without overwriting the validated Deep Gamblers core-claim results, and re-run validation."

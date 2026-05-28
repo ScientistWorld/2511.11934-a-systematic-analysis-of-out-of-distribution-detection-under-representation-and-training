@@ -18,6 +18,8 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("artifact", nargs="?", default="/home/user/results/cifar10_csf/artifacts.npz")
     parser.add_argument("--output", default="/home/user/scoring/scores.json")
+    parser.add_argument("--method-name", default="cnn_csf_reproduction")
+    parser.add_argument("--append", action="store_true", help="merge this artifact's scores into an existing scores.json")
     return parser.parse_args()
 
 
@@ -86,6 +88,7 @@ def keep_metrics(metrics, names, required=()):
 def main():
     args = parse_args()
     data = np.load(args.artifact, allow_pickle=False)
+    loss_name = str(data["loss"]) if "loss" in data.files else ""
 
     split_scores = {}
     split_payload = {}
@@ -94,11 +97,16 @@ def main():
         split_payload[split] = (logits, labels)
         split_scores[split] = load_scores(data, split)
 
-    scores = {"experiments": {}}
+    output = Path(args.output)
+    if args.append and output.exists():
+        scores = json.loads(output.read_text())
+    else:
+        scores = {"experiments": {}}
     details = {"experiments": {}}
     test_logits, test_labels = split_payload["test"]
     id_metrics = evaluate_id(test_logits, test_labels, split_scores["test"])
     best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+    required_id = ["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"] if loss_name == "deep_gambler" else []
     id_summary = keep_metrics(
         id_metrics,
         [
@@ -109,11 +117,12 @@ def main():
             "deep_gambler_margin_augrc",
             "deep_gambler_reservation_augrc",
         ],
-        required=["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"],
+        required=required_id,
     )
     id_summary["best_augrc"] = float(value)
     id_summary["best_is_probabilistic"] = float(best in {"msr", "gen", "entropy"})
-    scores["experiments"]["cifar10_id_failure"] = {"results": {"cnn_csf_reproduction": id_summary}}
+    scores["experiments"].setdefault("cifar10_id_failure", {"results": {}})
+    scores["experiments"]["cifar10_id_failure"].setdefault("results", {})[args.method_name] = id_summary
     details["experiments"]["cifar10_id_failure"] = {"best_method": best, "all_metrics": id_metrics}
 
     for exp_name, (_, ood_split) in EXPERIMENTS.items():
@@ -137,12 +146,13 @@ def main():
         ood_summary = keep_metrics(ood_metrics, summary_names)
         ood_summary["best_augrc"] = float(value)
         ood_summary["best_is_geometry_aware"] = float(best in {"ctm", "ctmmean", "fdbd", "nnguide", "mahalanobis", "pca_recerror"})
-        scores["experiments"][exp_name] = {"results": {"cnn_csf_reproduction": ood_summary}}
+        scores["experiments"].setdefault(exp_name, {"results": {}})
+        scores["experiments"][exp_name].setdefault("results", {})[args.method_name] = ood_summary
         details["experiments"][exp_name] = {"best_method": best, "all_metrics": ood_metrics}
 
     projection = {}
     for exp_name in ["cifar10_near_ood", "cifar10_mid_ood"]:
-        metrics = scores["experiments"][exp_name]["results"]["cnn_csf_reproduction"]
+        metrics = scores["experiments"][exp_name]["results"][args.method_name]
         for detector in ["ctmmean", "nnguide", "pca_recerror", "energy"]:
             raw = metrics.get(f"{detector}_augrc")
             projected = metrics.get(f"global_proj_{detector}_augrc")
@@ -156,12 +166,10 @@ def main():
     ]
     projection["mean_selected_delta"] = float(np.mean(selected_deltas)) if selected_deltas else 0.0
     projection["improved_detector_count"] = float(sum(value > 0 for value in detector_deltas))
-    scores["experiments"]["projection_filtering_ablation"] = {
-        "results": {"cnn_csf_reproduction": projection}
-    }
+    scores["experiments"].setdefault("projection_filtering_ablation", {"results": {}})
+    scores["experiments"]["projection_filtering_ablation"].setdefault("results", {})[args.method_name] = projection
     details["experiments"]["projection_filtering_ablation"] = {"all_metrics": projection}
 
-    output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
     Path("/home/user/results/cifar10_csf").mkdir(parents=True, exist_ok=True)

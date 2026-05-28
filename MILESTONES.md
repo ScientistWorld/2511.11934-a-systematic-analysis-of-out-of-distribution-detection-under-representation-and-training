@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -12,5 +12,10 @@
 - Continuation audit found that `eval/` still computed confidence-score functions from logits/features, which made it too method-aware for a reusable gym.
 - Moved confidence-score computation into `method/` artifacts; `eval/` now only loads saved confidence scores and computes metrics, and the next job regenerates scores from scratch.
 
+### [2026-05-28 20:40] - core_claim_plus
+- VGG-13 Deep Gamblers run completed with 93.58% CIFAR-10 accuracy and ID failure `best_augrc=5.9047`, within the configured 2x tolerance of the paper's 3.9132 CIFAR-10 target.
+- Compact near/mid OOD settings also reproduced useful confidence ranking: CIFAR-100 `best_augrc=157.8386` versus paper 163.4954, and SVHN `best_augrc=146.4534` versus paper 287.3275.
+- Projection filtering did not reproduce the selected CTMmean improvement in this compact run (`mean_selected_delta=-0.7822`), so secondary ablation claims remain open.
+
 ## Stop Justification
-- Not stopped; next action submits the stronger VGG-13 Deep Gamblers run.
+- Not stopped; next action adds a VGG-13 cross-entropy training baseline to expand the training-paradigm comparison.

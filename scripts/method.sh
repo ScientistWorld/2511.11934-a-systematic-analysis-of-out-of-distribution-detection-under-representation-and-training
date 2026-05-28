@@ -18,6 +18,8 @@ optimizer="${OPTIMIZER:-sgd}"
 lr="${LR:-0.05}"
 reward="${REWARD:-12.0}"
 model="${MODEL:-vgg13}"
+output="${OUTPUT:-/home/user/results/cifar10_csf/artifacts.npz}"
+method_name="${METHOD_NAME:-cnn_csf_reproduction}"
 
 python -m method.run_cifar10 \
   --loss "$loss" \
@@ -28,6 +30,6 @@ python -m method.run_cifar10 \
   --model "$model" \
   --train-items "$train_items" \
   --eval-items "$eval_items" \
-  --output /home/user/results/cifar10_csf/artifacts.npz
+  --output "$output"
 
-bash scripts/evaluate.sh /home/user/results/cifar10_csf/artifacts.npz
+bash scripts/evaluate.sh "$output" "$method_name"

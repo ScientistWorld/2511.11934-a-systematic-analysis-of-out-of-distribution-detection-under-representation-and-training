@@ -15,8 +15,8 @@
 # This file is read by the system for automated comparison.
 #
 # Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
+#   ./evaluate.sh /home/user/results/cifar10_csf/artifacts.npz cnn_csf_reproduction
+#   APPEND=1 ./evaluate.sh /home/user/results/cifar10_csf/ce_artifacts.npz vgg13_ce_baseline
 #
 # Called from run.sh after training, or independently.
 
@@ -27,4 +27,13 @@ cd /home/user
 mkdir -p scoring
 
 artifact="${1:-/home/user/results/cifar10_csf/artifacts.npz}"
-python -m eval.evaluate_artifacts "$artifact" --output /home/user/scoring/scores.json
+method_name="${2:-cnn_csf_reproduction}"
+append_args=()
+if [[ "${APPEND:-0}" == "1" ]]; then
+  append_args=(--append)
+fi
+
+python -m eval.evaluate_artifacts "$artifact" \
+  --output /home/user/scoring/scores.json \
+  --method-name "$method_name" \
+  "${append_args[@]}"

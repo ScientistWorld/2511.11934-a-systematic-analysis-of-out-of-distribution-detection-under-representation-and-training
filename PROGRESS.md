@@ -42,6 +42,12 @@
   - SVHN mid-OOD: best AUGRC 150.412; best detector Energy, better than the paper's 287.327 Table 2 target under the compact setup.
   - Projection filtering: CTMmean improved on both compact OOD settings with `mean_selected_delta = 2.346` and `improved_detector_count = 2.0`.
   - External validation later rejected the `core_claim_plus` claim because the ID failure primary metric was 3.72x away from the paper's Table 2 target.
+- VGG-13 Deep Gamblers job (`0520026f-17a`, 100 epochs, full train split, reward 12.0, method-side CSF artifacts):
+  - CIFAR-10 ID failure: best AUGRC 5.905; best detector MSR; accuracy 93.58%. This is within the configured 2x tolerance of the paper's 3.9132 Table 2 target and supports the core ID failure-detection claim.
+  - CIFAR-100 near-OOD: best AUGRC 157.839, slightly better than the paper's compact target 163.495.
+  - SVHN mid-OOD: best AUGRC 146.453, better than the paper's compact target 287.327.
+  - Deep Gamblers native confidence diagnostics were generated from the abstention logit: margin AUGRC 5.942 and reservation AUGRC 8.064.
+  - Projection filtering did not improve the selected CTMmean detector in this run: `mean_selected_delta = -0.782`, though 3 individual detector/dataset deltas were positive.
 - Current repair:
   - The evaluator previously truncated the $(K+1)$-class Deep Gamblers logits to the first 10 classes before scoring, which omitted the method's native abstention confidence.
   - Added `deep_gambler_margin = reward * max_k p_k(x) - p_abstain(x)` as the Appendix A.2.3 accept/reject margin and included it in the ID failure summary.
@@ -52,14 +58,12 @@
 
 ## Current Status
 
-- The reliable milestone is `method_runs`: the paper's Deep Gamblers training paradigm, representation extraction, CSF computation, and method-independent evaluation all execute end-to-end.
-- The previous `core_claim` marker was premature because CIFAR-10 ID failure AUGRC remained 14.545 versus the 3.9132 paper target, and the next validation guard now rejects scores above 2x the paper target.
-- The next submitted job trains a VGG-13-style CIFAR CNN, matching the paper's CNN backbone family more closely than the earlier compact `SmallVGG`, and regenerates all saved method-side scores including the native Deep Gamblers margin and reservation confidence.
+- The reliable milestone is `core_claim_plus`: the paper's Deep Gamblers training paradigm, representation extraction, confidence-score functions, ID failure metric, and two OOD settings now run end-to-end and produce plausible scores.
+- The next submitted job adds a VGG-13 cross-entropy training baseline through the same artifact and evaluator interface, preserving the Deep Gamblers result in `scores.json` via append mode.
 
 ## Remaining
 
-- Reaching `core_claim` now requires the repaired evaluator to pass validation against the paper reference, or a stronger retraining run if the native Deep Gamblers margin is still insufficient.
-- Higher milestones would require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence-training paradigms such as ConfidNet and DeVries, Monte-Carlo Dropout variants, and more seeds.
+- Higher milestones require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence-training paradigms such as ConfidNet and DeVries, Monte-Carlo Dropout variants, more seeds, or a corrected projection-filtering ablation that reproduces the selected detector improvement.
 
 ## Issues
 
@@ -72,11 +76,12 @@
 - Static validation passed immediately before the Deep Gamblers submission: Python source compiles, `reference.json` is valid, and `eval/`/`data/` do not import from `method/`.
 - Continuation audit found the local artifact was still CE-trained (`loss=ce`, 10 classifier logits), and a previous completed job was not the intended paper-matched Deep Gamblers run. The method defaults now use `deep_gambler`, and `scripts/run.sh` verifies the output artifact has `loss=deep_gambler` and an 11-way classifier before validation.
 - The completed Deep Gamblers jobs exposed a reward-tuning issue. Appendix A.2.3 defines the paper objective as `reward * p_y + reservation`; with a low reward the model can prefer all-reservation early in training. The implementation now restores the paper's exact objective and raises the tuned reward to 12.0, above the CIFAR-10 class count, while `scripts/run.sh` keeps the non-trivial accuracy guard.
+- The VGG-13 run fixed the previous ID failure gap, but the compact global PCA projection ablation is not yet reliable: CTMmean projection worsened both compact OOD settings in the latest run even though some other projected scores improved.
 
 ## Deviations from Paper
 
 - The paper evaluates many OOD datasets and both CNN/ViT training regimes. This compact reproduction starts with CIFAR-100 as near-OOD and SVHN as mid-OOD because they are public, small enough for fast iteration, and included in the paper's CIFAR-10 OOD suite.
-- The paper's CNN setting uses a VGG-13 classifier. This reproduction uses a smaller VGG-style CNN trained from scratch to preserve the representation/classifier/confidence-scoring procedure while fitting the first job budget.
+- The paper's CNN setting uses a VGG-13 classifier. The validated run now uses a VGG-13-style CIFAR backbone trained from scratch; earlier smaller VGG-style runs are retained only as iteration history.
 - The first job trains for fewer epochs and on a subset by default. This scales resources, not the procedure; the classifier is still trained from scratch and evaluated with the same confidence-ranking metric family.
 - The final Deep Gamblers run uses a tuned reward of 12.0 on the compact CNN to avoid reservation collapse while preserving the paper's abstention objective exactly.
 - The next run replaces the compact CNN with a VGG-13-style CIFAR backbone to better match the paper's scratch-CNN setup while preserving the same Deep Gamblers and CSF evaluation procedure.
