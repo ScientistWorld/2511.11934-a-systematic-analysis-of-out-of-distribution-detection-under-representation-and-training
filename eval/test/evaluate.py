@@ -8,9 +8,10 @@ import numpy as np
 
 SLICE = "test"
 SPLIT_SEED = 251111934
-DEFAULT_ARTIFACT_DIR = Path("/home/user/results/cifar10_csf")
-DETAILS_PATH = Path("/home/user/results/cifar10_csf/eval_test_details.json")
-TRAIN_DETAILS_PATH = Path("/home/user/results/cifar10_csf/eval_train_details.json")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_ARTIFACT_DIR = REPO_ROOT / "results" / "cifar10_csf"
+DETAILS_PATH = DEFAULT_ARTIFACT_DIR / "eval_test_details.json"
+TRAIN_DETAILS_PATH = DEFAULT_ARTIFACT_DIR / "eval_train_details.json"
 COMPAT_METHOD_NAMES = {
     "artifacts.npz": "cnn_csf_reproduction",
     "ce_artifacts.npz": "vgg13_ce_baseline",
@@ -21,10 +22,10 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("artifact", nargs="?", help="single artifact .npz to score")
     parser.add_argument("positional_method_name", nargs="?", help="optional method name for a single artifact")
-    parser.add_argument("--output", default="/home/user/scoring/scores_test.json")
+    parser.add_argument("--output", default=str(REPO_ROOT / "scoring" / "scores_test.json"))
     parser.add_argument("--method-name", help="method name for a single artifact")
     parser.add_argument("--artifact-dir", default=str(DEFAULT_ARTIFACT_DIR))
-    parser.add_argument("--train-scores", default="/home/user/scoring/scores_train.json")
+    parser.add_argument("--train-scores", default=str(REPO_ROOT / "scoring" / "scores_train.json"))
     parser.add_argument("--train-details", default=str(TRAIN_DETAILS_PATH))
     parser.add_argument("--append", action="store_true", help="merge scores into an existing output file")
     return parser.parse_args()

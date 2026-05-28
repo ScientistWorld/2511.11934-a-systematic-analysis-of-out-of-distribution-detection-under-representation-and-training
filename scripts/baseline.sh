@@ -15,12 +15,14 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
 baseline="${1:-ce}"
 case "$baseline" in
   ce)
-    output="${OUTPUT:-/home/user/results/cifar10_csf/ce_artifacts.npz}"
+    output="${OUTPUT:-$REPO_ROOT/results/cifar10_csf/ce_artifacts.npz}"
     method_name="${METHOD_NAME:-vgg13_ce_baseline}"
     python -m baseline.run_ce \
       --epochs "${EPOCHS:-100}" \

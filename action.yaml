@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Deterministic stratified half-split over saved CIFAR10/near-OOD/mid-OOD artifacts; 114 train metric values, 114 test metric values; primary train/test gaps are small-to-moderate (ID improves on test, mid-OOD nearly flat, near-OOD drops ~2-4 AUGRC); caveat: CE baseline is stronger than the reproduced method on mid-OOD and near-OOD test."
+notes: "Made downloads and method/eval paths repo-relative; verified public dataset URLs and validation checks."

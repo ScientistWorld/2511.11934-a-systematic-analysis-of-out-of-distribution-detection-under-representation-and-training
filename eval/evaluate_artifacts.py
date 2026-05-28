@@ -12,12 +12,16 @@ EXPERIMENTS = {
     "cifar10_near_ood": ("test", "near"),
     "cifar10_mid_ood": ("test", "mid"),
 }
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ARTIFACT = REPO_ROOT / "results" / "cifar10_csf" / "artifacts.npz"
+DEFAULT_OUTPUT = REPO_ROOT / "scoring" / "scores.json"
+DEFAULT_RESULTS_DIR = REPO_ROOT / "results" / "cifar10_csf"
 
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("artifact", nargs="?", default="/home/user/results/cifar10_csf/artifacts.npz")
-    parser.add_argument("--output", default="/home/user/scoring/scores.json")
+    parser.add_argument("artifact", nargs="?", default=str(DEFAULT_ARTIFACT))
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--method-name", default="cnn_csf_reproduction")
     parser.add_argument("--append", action="store_true", help="merge this artifact's scores into an existing scores.json")
     parser.add_argument(
@@ -180,8 +184,8 @@ def main():
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
-    Path("/home/user/results/cifar10_csf").mkdir(parents=True, exist_ok=True)
-    Path("/home/user/results/cifar10_csf/eval_details.json").write_text(json.dumps(details, indent=2, sort_keys=True) + "\n")
+    DEFAULT_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (DEFAULT_RESULTS_DIR / "eval_details.json").write_text(json.dumps(details, indent=2, sort_keys=True) + "\n")
     print(json.dumps(scores, indent=2, sort_keys=True))
 
 

@@ -7,7 +7,9 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
 mkdir -p scoring
 
@@ -24,12 +26,12 @@ if [[ -n "$artifact" ]]; then
     method_args=(--method-name "$method_name")
   fi
   python -m eval.train.evaluate "$artifact" \
-    --output /home/user/scoring/scores_train.json \
+    --output "$REPO_ROOT/scoring/scores_train.json" \
     "${method_args[@]}" \
     "${append_args[@]}"
 else
   python -m eval.train.evaluate \
-    --artifact-dir /home/user/results/cifar10_csf \
-    --output /home/user/scoring/scores_train.json \
+    --artifact-dir "$REPO_ROOT/results/cifar10_csf" \
+    --output "$REPO_ROOT/scoring/scores_train.json" \
     "${append_args[@]}"
 fi

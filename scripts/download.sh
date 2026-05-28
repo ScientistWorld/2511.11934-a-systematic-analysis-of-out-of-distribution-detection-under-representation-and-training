@@ -17,7 +17,9 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
 mkdir -p data/downloads
 
@@ -36,7 +38,7 @@ fi
 python - <<'PY'
 from pathlib import Path
 
-root = Path("/home/user/data/downloads")
+root = Path("data/downloads")
 required = [
     root / "cifar-10-python.tar.gz",
     root / "cifar-100-python.tar.gz",

@@ -8,7 +8,9 @@
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
 loss="${1:-deep_gambler}"
 epochs="${EPOCHS:-40}"
@@ -18,7 +20,7 @@ optimizer="${OPTIMIZER:-sgd}"
 lr="${LR:-0.05}"
 reward="${REWARD:-12.0}"
 model="${MODEL:-vgg13}"
-output="${OUTPUT:-/home/user/results/cifar10_csf/artifacts.npz}"
+output="${OUTPUT:-$REPO_ROOT/results/cifar10_csf/artifacts.npz}"
 method_name="${METHOD_NAME:-cnn_csf_reproduction}"
 
 python -m method.run_cifar10 \

@@ -8,7 +8,7 @@ import numpy as np
 from scipy.io import loadmat
 
 
-DATA_ROOT = Path("/home/user/data/downloads")
+DATA_ROOT = Path(os.environ.get("DATA_ROOT", Path(__file__).resolve().parents[1] / "data" / "downloads"))
 
 
 @dataclass

@@ -15,18 +15,20 @@
 # This file is read by the system for automated comparison.
 #
 # Example usage:
-#   ./evaluate.sh /home/user/results/cifar10_csf/artifacts.npz cnn_csf_reproduction
-#   APPEND=1 ./evaluate.sh /home/user/results/cifar10_csf/ce_artifacts.npz vgg13_ce_baseline
+#   ./evaluate.sh results/cifar10_csf/artifacts.npz cnn_csf_reproduction
+#   APPEND=1 ./evaluate.sh results/cifar10_csf/ce_artifacts.npz vgg13_ce_baseline
 #
 # Called from run.sh after training, or independently.
 
 set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
 mkdir -p scoring
 
-artifact="${1:-/home/user/results/cifar10_csf/artifacts.npz}"
+artifact="${1:-$REPO_ROOT/results/cifar10_csf/artifacts.npz}"
 method_name="${2:-cnn_csf_reproduction}"
 append_args=()
 if [[ "${APPEND:-0}" == "1" ]]; then
@@ -34,6 +36,6 @@ if [[ "${APPEND:-0}" == "1" ]]; then
 fi
 
 python -m eval.evaluate_artifacts "$artifact" \
-  --output /home/user/scoring/scores.json \
+  --output "$REPO_ROOT/scoring/scores.json" \
   --method-name "$method_name" \
   "${append_args[@]}"

@@ -12,9 +12,13 @@ from method.csf_scores import compute_all_scores, fit_geometry
 from method.models import build_model, deep_gambler_loss
 
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = REPO_ROOT / "results" / "cifar10_csf" / "artifacts.npz"
+
+
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default="/home/user/results/cifar10_csf/artifacts.npz")
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=0.05)
