@@ -1,50 +1,29 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: cifar10_id_failure
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+Tests whether confidence scores identify ordinary CIFAR-10 test-set misclassifications before they are accepted.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+- **Metric**: `augrc` (lower is better)
+- **Run**: evaluate confidence rankings on CIFAR-10 test predictions, treating incorrect predictions as failures and correct predictions as accepted successes.
 
-Three kinds of targets:
+## Primary: cifar10_near_ood
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+Tests whether confidence scores separate CIFAR-10 test images from a semantically close OOD dataset.
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
+- **Metric**: `best_augrc` on CIFAR-100 near-OOD examples (lower is better)
+- **Run**: evaluate CIFAR-100 against CIFAR-10 test images, treating CIFAR-10 misclassifications and all OOD examples as failures.
 
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
+## Primary: cifar10_mid_ood
 
-Example for a steganography paper:
+Tests whether confidence scores remain useful under intermediate OOD shifts.
 
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
+- **Metric**: `best_augrc` on SVHN mid-OOD examples (lower is better)
+- **Run**: evaluate SVHN against CIFAR-10 test images, treating CIFAR-10 misclassifications and all OOD examples as failures.
 
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
+## Ablation: projection_filtering_ablation
 
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
+Tests whether the filtering variant improves confidence ranking relative to the corresponding unfiltered score in the compact CIFAR-10 mid-OOD benchmark.
 
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+- **Metric**: `mean_positive_delta` (higher is better; positive means filtering reduced AUGRC)
+- **Run**: evaluate the same detector family with and without projection filtering on the compact CIFAR-10 near/mid OOD settings and report unfiltered minus filtered AUGRC.

@@ -9,22 +9,41 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
+# Estimated total download size: 0.38 GB
+# Estimated disk usage after extraction: 0.75 GB
 #
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# This script writes only to workspace-local paths so a future user with
+# just this repository can fetch every required resource.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd /home/user
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+mkdir -p data/downloads
+
+if [ ! -e data/downloads/cifar-10-python.tar.gz ]; then
+  wget -O data/downloads/cifar-10-python.tar.gz https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz
+fi
+
+if [ ! -e data/downloads/cifar-100-python.tar.gz ]; then
+  wget -O data/downloads/cifar-100-python.tar.gz https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz
+fi
+
+if [ ! -e data/downloads/svhn-test_32x32.mat ]; then
+  wget -O data/downloads/svhn-test_32x32.mat http://ufldl.stanford.edu/housenumbers/test_32x32.mat
+fi
+
+python - <<'PY'
+from pathlib import Path
+
+root = Path("/home/user/data/downloads")
+required = [
+    root / "cifar-10-python.tar.gz",
+    root / "cifar-100-python.tar.gz",
+    root / "svhn-test_32x32.mat",
+]
+for path in required:
+    if not path.exists():
+        raise SystemExit(f"missing expected download: {path}")
+    print(f"{path.name}: {path.stat().st_size} bytes")
+PY

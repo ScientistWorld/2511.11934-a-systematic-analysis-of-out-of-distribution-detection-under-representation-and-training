@@ -13,8 +13,9 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+artifact="${1:-/home/user/results/cifar10_csf/artifacts.npz}"
+bash scripts/evaluate.sh "$artifact"

@@ -1,0 +1,138 @@
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from eval.csf_scores import compute_all_scores, fit_geometry
+from eval.metrics import aurc, augrc, auroc
+
+
+EXPERIMENTS = {
+    "cifar10_id_failure": ("test", None),
+    "cifar10_near_ood": ("test", "near"),
+    "cifar10_mid_ood": ("test", "mid"),
+}
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("artifact", nargs="?", default="/home/user/results/cifar10_csf/artifacts.npz")
+    parser.add_argument("--output", default="/home/user/scoring/scores.json")
+    return parser.parse_args()
+
+
+def load_split(data, split):
+    return data[f"{split}_logits"], data[f"{split}_features"], data[f"{split}_labels"]
+
+
+def evaluate_id(logits, labels, scores):
+    pred = logits[:, :10].argmax(axis=1)
+    errors = (pred != labels).astype(np.int64)
+    result = {"classification_accuracy": float((1 - errors).mean())}
+    for name, confidence in scores.items():
+        result[f"{name}_aurc"] = aurc(errors, confidence)
+        result[f"{name}_augrc"] = augrc(errors, confidence)
+    return result
+
+
+def evaluate_ood(id_logits, id_labels, id_scores, ood_scores):
+    id_pred = id_logits[:, :10].argmax(axis=1)
+    id_errors = (id_pred != id_labels).astype(np.int64)
+    ood_errors = np.ones(len(next(iter(ood_scores.values()))), dtype=np.int64)
+    result = {"id_classification_accuracy": float((1 - id_errors).mean())}
+    for name in id_scores:
+        errors = np.concatenate([id_errors, ood_errors])
+        confidence = np.concatenate([id_scores[name], ood_scores[name]])
+        result[f"{name}_aurc"] = aurc(errors, confidence)
+        result[f"{name}_augrc"] = augrc(errors, confidence)
+        is_id = np.concatenate([np.ones_like(id_errors), np.zeros_like(ood_errors)])
+        result[f"{name}_ood_auroc"] = auroc(is_id, confidence)
+    return result
+
+
+def summarize_best(metrics, suffix):
+    candidates = {k[: -len(suffix)]: v for k, v in metrics.items() if k.endswith(suffix)}
+    best_method = min(candidates, key=candidates.get)
+    return best_method, candidates[best_method]
+
+
+def keep_metrics(metrics, names):
+    return {name: float(metrics[name]) for name in names if name in metrics}
+
+
+def main():
+    args = parse_args()
+    data = np.load(args.artifact, allow_pickle=False)
+    train_logits, train_features, train_labels = load_split(data, "train")
+    weight = data["classifier_weight"]
+    bias = data["classifier_bias"]
+    geometry = fit_geometry(train_features, train_labels, train_logits, weight, bias)
+
+    split_scores = {}
+    split_payload = {}
+    for split in ["test", "near", "mid"]:
+        logits, features, labels = load_split(data, split)
+        split_payload[split] = (logits, labels)
+        split_scores[split] = compute_all_scores(logits, features, geometry)
+
+    scores = {"experiments": {}}
+    details = {"experiments": {}}
+    test_logits, test_labels = split_payload["test"]
+    id_metrics = evaluate_id(test_logits, test_labels, split_scores["test"])
+    best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+    id_summary = keep_metrics(id_metrics, ["classification_accuracy", "msr_augrc", "gen_augrc", "energy_augrc"])
+    id_summary["best_augrc"] = float(value)
+    id_summary["best_is_probabilistic"] = float(best in {"msr", "gen", "entropy"})
+    scores["experiments"]["cifar10_id_failure"] = {"results": {"cnn_csf_reproduction": id_summary}}
+    details["experiments"]["cifar10_id_failure"] = {"best_method": best, "all_metrics": id_metrics}
+
+    for exp_name, (_, ood_split) in EXPERIMENTS.items():
+        if ood_split is None:
+            continue
+        ood_metrics = evaluate_ood(test_logits, test_labels, split_scores["test"], split_scores[ood_split])
+        best, value = summarize_best({k: v for k, v in ood_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+        summary_names = [
+            "id_classification_accuracy",
+            "msr_augrc",
+            "energy_augrc",
+            "ctmmean_augrc",
+            "fdbd_augrc",
+            "nnguide_augrc",
+            "pca_recerror_augrc",
+            "global_proj_ctmmean_augrc",
+            "global_proj_nnguide_augrc",
+            "global_proj_pca_recerror_augrc",
+        ]
+        ood_summary = keep_metrics(ood_metrics, summary_names)
+        ood_summary["best_augrc"] = float(value)
+        ood_summary["best_is_geometry_aware"] = float(best in {"ctm", "ctmmean", "fdbd", "nnguide", "mahalanobis", "pca_recerror"})
+        scores["experiments"][exp_name] = {"results": {"cnn_csf_reproduction": ood_summary}}
+        details["experiments"][exp_name] = {"best_method": best, "all_metrics": ood_metrics}
+
+    projection = {}
+    for exp_name in ["cifar10_near_ood", "cifar10_mid_ood"]:
+        metrics = scores["experiments"][exp_name]["results"]["cnn_csf_reproduction"]
+        for detector in ["ctmmean", "nnguide", "pca_recerror", "energy"]:
+            raw = metrics.get(f"{detector}_augrc")
+            projected = metrics.get(f"global_proj_{detector}_augrc")
+            if raw is not None and projected is not None:
+                projection[f"{exp_name}_{detector}_delta"] = raw - projected
+    detector_deltas = [value for key, value in projection.items() if key.endswith("_delta")]
+    projection["mean_positive_delta"] = float(np.mean(detector_deltas)) if detector_deltas else 0.0
+    projection["improved_detector_count"] = float(sum(value > 0 for value in detector_deltas))
+    scores["experiments"]["projection_filtering_ablation"] = {
+        "results": {"cnn_csf_reproduction": projection}
+    }
+    details["experiments"]["projection_filtering_ablation"] = {"all_metrics": projection}
+
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
+    Path("/home/user/results/cifar10_csf").mkdir(parents=True, exist_ok=True)
+    Path("/home/user/results/cifar10_csf/eval_details.json").write_text(json.dumps(details, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(scores, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

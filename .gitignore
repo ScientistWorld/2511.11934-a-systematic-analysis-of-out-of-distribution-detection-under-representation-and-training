@@ -70,6 +70,7 @@ trajectory/
 .empty_*/
 outputs/
 logs/
+results/
 .venv/
 venv/
 env/
@@ -84,6 +85,7 @@ shared/
 .envrc
 .claude/
 .codex/
+.git-shims/
 
 # Agent-generated scaffolding files
 codex/

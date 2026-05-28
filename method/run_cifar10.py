@@ -1,0 +1,145 @@
+import argparse
+import json
+import random
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, random_split
+
+from data.cifar_svhn import ArrayImageDataset, check_downloads, load_cifar10, load_cifar100, load_svhn_test
+from method.models import SmallVGG, deep_gambler_loss
+
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default="/home/user/results/cifar10_csf/artifacts.npz")
+    parser.add_argument("--epochs", type=int, default=12)
+    parser.add_argument("--batch-size", type=int, default=256)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--train-items", type=int, default=50000)
+    parser.add_argument("--eval-items", type=int, default=5000)
+    parser.add_argument("--loss", choices=["ce", "deep_gambler"], default="ce")
+    parser.add_argument("--reward", type=float, default=2.2)
+    parser.add_argument("--seed", type=int, default=7)
+    return parser.parse_args()
+
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+
+def loader(dataset, batch_size, shuffle=False):
+    workers = 2 if torch.cuda.is_available() else 0
+    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, num_workers=workers, pin_memory=torch.cuda.is_available())
+
+
+@torch.no_grad()
+def collect(model, data_loader, device):
+    model.eval()
+    all_logits, all_features, all_labels = [], [], []
+    for x, y in data_loader:
+        x = x.to(device)
+        logits, features = model(x, return_features=True)
+        all_logits.append(logits.detach().cpu().numpy())
+        all_features.append(features.detach().cpu().numpy())
+        all_labels.append(y.numpy())
+    return np.concatenate(all_logits), np.concatenate(all_features), np.concatenate(all_labels)
+
+
+def train_one_epoch(model, data_loader, optimizer, device, loss_name, reward):
+    model.train()
+    total_loss, total_correct, total = 0.0, 0, 0
+    for x, y in data_loader:
+        x, y = x.to(device), y.to(device)
+        optimizer.zero_grad(set_to_none=True)
+        logits = model(x)
+        if loss_name == "deep_gambler":
+            loss = deep_gambler_loss(logits, y, reward)
+            pred = logits[:, :-1].argmax(dim=1)
+        else:
+            loss = torch.nn.functional.cross_entropy(logits, y)
+            pred = logits.argmax(dim=1)
+        loss.backward()
+        optimizer.step()
+        total_loss += float(loss.item()) * len(x)
+        total_correct += int((pred == y).sum().item())
+        total += len(x)
+    return {"loss": total_loss / total, "accuracy": total_correct / total}
+
+
+def main():
+    args = parse_args()
+    set_seed(args.seed)
+    check_downloads()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    train_split = load_cifar10(train=True)
+    test_split = load_cifar10(train=False)
+    near_split = load_cifar100(train=False)
+    mid_split = load_svhn_test()
+
+    train_dataset = ArrayImageDataset(train_split.images, train_split.labels, max_items=args.train_items, seed=args.seed)
+    val_len = max(1000, int(0.1 * len(train_dataset)))
+    train_len = len(train_dataset) - val_len
+    train_dataset, val_dataset = random_split(
+        train_dataset,
+        [train_len, val_len],
+        generator=torch.Generator().manual_seed(args.seed),
+    )
+    test_dataset = ArrayImageDataset(test_split.images, test_split.labels, max_items=args.eval_items, seed=args.seed + 1)
+    near_dataset = ArrayImageDataset(near_split.images, near_split.labels, max_items=args.eval_items, seed=args.seed + 2)
+    mid_dataset = ArrayImageDataset(mid_split.images, mid_split.labels, max_items=args.eval_items, seed=args.seed + 3)
+
+    num_classes = 11 if args.loss == "deep_gambler" else 10
+    model = SmallVGG(num_classes=num_classes).to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=5e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
+
+    history = []
+    for epoch in range(1, args.epochs + 1):
+        stats = train_one_epoch(model, loader(train_dataset, args.batch_size, True), optimizer, device, args.loss, args.reward)
+        scheduler.step()
+        stats["epoch"] = epoch
+        history.append(stats)
+        print(json.dumps(stats), flush=True)
+
+    train_logits, train_features, train_labels = collect(model, loader(train_dataset, args.batch_size), device)
+    val_logits, val_features, val_labels = collect(model, loader(val_dataset, args.batch_size), device)
+    test_logits, test_features, test_labels = collect(model, loader(test_dataset, args.batch_size), device)
+    near_logits, near_features, near_labels = collect(model, loader(near_dataset, args.batch_size), device)
+    mid_logits, mid_features, mid_labels = collect(model, loader(mid_dataset, args.batch_size), device)
+
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"model": model.state_dict(), "args": vars(args), "history": history}, output.with_suffix(".pt"))
+    np.savez_compressed(
+        output,
+        train_logits=train_logits,
+        train_features=train_features,
+        train_labels=train_labels,
+        val_logits=val_logits,
+        val_features=val_features,
+        val_labels=val_labels,
+        test_logits=test_logits,
+        test_features=test_features,
+        test_labels=test_labels,
+        near_logits=near_logits,
+        near_features=near_features,
+        near_labels=near_labels,
+        mid_logits=mid_logits,
+        mid_features=mid_features,
+        mid_labels=mid_labels,
+        classifier_weight=model.classifier.weight.detach().cpu().numpy(),
+        classifier_bias=model.classifier.bias.detach().cpu().numpy(),
+        loss=np.array(args.loss),
+        reward=np.array(args.reward),
+    )
+    print(f"wrote {output}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
