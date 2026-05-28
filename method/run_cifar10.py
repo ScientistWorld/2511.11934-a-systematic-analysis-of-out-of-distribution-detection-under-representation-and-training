@@ -22,7 +22,7 @@ def parse_args():
     parser.add_argument("--train-items", type=int, default=50000)
     parser.add_argument("--eval-items", type=int, default=5000)
     parser.add_argument("--loss", choices=["ce", "deep_gambler"], default="deep_gambler")
-    parser.add_argument("--reward", type=float, default=2.2)
+    parser.add_argument("--reward", type=float, default=12.0)
     parser.add_argument("--seed", type=int, default=7)
     return parser.parse_args()
 

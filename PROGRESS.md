@@ -33,6 +33,9 @@
   - The model collapsed to the reservation class, with train accuracy near 11% throughout training and test classification accuracy 14.12%.
   - CIFAR-10 ID failure best AUGRC was 415.215, more than 10x worse than the paper's 3.913 reference and worse than the earlier CE diagnostic.
   - This remains `method_runs` only, because the paper-matched training paradigm ran but did not support the core claim.
+- Follow-up Deep Gamblers job (`9b99005d-ee3`, 40 epochs, full train split, reward 6.0 with reservation-divided loss) avoided all-reservation collapse but still failed the reproduction guard:
+  - Train accuracy reached only 48.19%, test classification accuracy was 47.01%, and ID best AUGRC was 144.525.
+  - The job exited nonzero because the new guard rejects trivial or weak classifiers before claiming a usable CSF reproduction.
 
 ## Remaining
 
@@ -49,11 +52,11 @@
 - OOD evaluation was corrected to match the paper protocol: OOD examples are ranked against correctly classified ID examples only, while ID misclassifications are evaluated in the separate ID failure task.
 - Static validation passed immediately before the Deep Gamblers submission: Python source compiles, `reference.json` is valid, and `eval/`/`data/` do not import from `method/`.
 - Continuation audit found the local artifact was still CE-trained (`loss=ce`, 10 classifier logits), and a previous completed job was not the intended paper-matched Deep Gamblers run. The method defaults now use `deep_gambler`, and `scripts/run.sh` verifies the output artifact has `loss=deep_gambler` and an 11-way classifier before validation.
-- The completed Deep Gamblers job exposed a loss bug: reservation was added directly to rewarded class probability (`reward * p_y + reservation`), making all-reservation a near-zero-loss solution. The loss now uses the gambler portfolio gain (`p_y + reservation / reward`), and `scripts/run.sh` rejects Deep Gamblers runs whose classification accuracy remains trivial.
+- The completed Deep Gamblers jobs exposed a reward-tuning issue. Appendix A.2.3 defines the paper objective as `reward * p_y + reservation`; with a low reward the model can prefer all-reservation early in training. The implementation now restores the paper's exact objective and raises the tuned reward to 12.0, above the CIFAR-10 class count, while `scripts/run.sh` keeps the non-trivial accuracy guard.
 
 ## Deviations from Paper
 
 - The paper evaluates many OOD datasets and both CNN/ViT training regimes. This compact reproduction starts with CIFAR-100 as near-OOD and SVHN as mid-OOD because they are public, small enough for fast iteration, and included in the paper's CIFAR-10 OOD suite.
 - The paper's CNN setting uses a VGG-13 classifier. This reproduction uses a smaller VGG-style CNN trained from scratch to preserve the representation/classifier/confidence-scoring procedure while fitting the first job budget.
 - The first job trains for fewer epochs and on a subset by default. This scales resources, not the procedure; the classifier is still trained from scratch and evaluated with the same confidence-ranking metric family.
-- The next Deep Gamblers rerun uses a tuned reward of 6.0 on the compact CNN to avoid reservation collapse after fixing the reward convention. This preserves the paper's abstention-training procedure while adapting a hyperparameter to the scaled-down network.
+- The next Deep Gamblers rerun uses a tuned reward of 12.0 on the compact CNN to avoid reservation collapse while preserving the paper's abstention objective exactly.

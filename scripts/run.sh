@@ -19,7 +19,7 @@ TRAIN_ITEMS="${TRAIN_ITEMS:-50000}" \
 EVAL_ITEMS="${EVAL_ITEMS:-10000}" \
 OPTIMIZER="${OPTIMIZER:-sgd}" \
 LR="${LR:-0.05}" \
-REWARD="${REWARD:-6.0}" \
+REWARD="${REWARD:-12.0}" \
 bash scripts/method.sh deep_gambler
 python - <<'PY'
 import json

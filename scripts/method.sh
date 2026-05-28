@@ -16,7 +16,7 @@ train_items="${TRAIN_ITEMS:-50000}"
 eval_items="${EVAL_ITEMS:-5000}"
 optimizer="${OPTIMIZER:-sgd}"
 lr="${LR:-0.05}"
-reward="${REWARD:-2.2}"
+reward="${REWARD:-12.0}"
 
 python -m method.run_cifar10 \
   --loss "$loss" \
