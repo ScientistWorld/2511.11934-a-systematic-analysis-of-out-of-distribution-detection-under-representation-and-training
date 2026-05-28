@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Final verification passed; fixed minor documentation drift and confirmed core_claim_plus gym readiness."
+notes: "CPU validation job: refresh scores.json with newly emitted AURC/AUROC metrics from existing artifacts, rerun train/test evaluators, and validate schema/comparison."

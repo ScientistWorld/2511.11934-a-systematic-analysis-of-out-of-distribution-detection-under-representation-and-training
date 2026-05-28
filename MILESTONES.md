@@ -33,5 +33,9 @@
 - Final verification confirmed the claimed milestone, artifact-based evaluation separation, download portability, and train/test score consistency.
 - Cleaned stale method-agnostic documentation that mentioned an unscored ablation target.
 
+### [2026-05-28 21:26] - core_claim_plus
+- Tightened the default evaluator to write the AURC and OOD AUROC fields already declared in `reference.json`.
+- Prepared a CPU-only validation job to refresh `scores.json` from existing artifacts and enforce that the proposed method reports every declared compact-target metric.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

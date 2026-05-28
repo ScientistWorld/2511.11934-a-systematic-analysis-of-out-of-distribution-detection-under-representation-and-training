@@ -66,6 +66,7 @@
 - The reliable milestone is `core_claim_plus`: the paper's Deep Gamblers training paradigm, representation extraction, confidence-score functions, ID failure metric, and two OOD settings now run end-to-end and produce plausible scores.
 - The VGG-13 cross-entropy baseline is now present in `scores.json`, giving future agents a scored non-abstention training-paradigm comparison through the same artifact and evaluator interface.
 - Final CPU validation job (`543770c5-7e2`) passed after declaring the CE baseline in `reference.json`; the packaged gym validates with the existing Deep Gamblers and CE artifacts. A later strict consistency check rejected the unreproduced projection ablation, so projection deltas are now opt-in diagnostics rather than default scored results.
+- Current evaluator repair: `eval/evaluate_artifacts.py` now emits the AURC and OOD AUROC metrics already declared in `reference.json`, matching the richer train/test slice evaluators. The next CPU job refreshes `scoring/scores.json` from saved artifacts and validates that the proposed method has every declared metric for the compact targets.
 
 ## Remaining
 

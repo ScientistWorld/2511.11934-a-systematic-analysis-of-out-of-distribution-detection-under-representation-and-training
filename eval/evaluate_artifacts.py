@@ -87,6 +87,12 @@ def summarize_best(metrics, suffix):
     return best_method, candidates[best_method]
 
 
+def summarize_highest(metrics, suffix):
+    candidates = {k[: -len(suffix)]: v for k, v in metrics.items() if k.endswith(suffix)}
+    best_method = max(candidates, key=candidates.get)
+    return best_method, candidates[best_method]
+
+
 def keep_metrics(metrics, names, required=()):
     missing = [name for name in required if name not in metrics]
     if missing:
@@ -115,11 +121,17 @@ def main():
     test_logits, test_labels = split_payload["test"]
     id_metrics = evaluate_id(test_logits, test_labels, split_scores["test"])
     best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+    _, best_aurc = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_aurc")
     required_id = ["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"] if loss_name == "deep_gambler" else []
     id_summary = keep_metrics(
         id_metrics,
         [
             "classification_accuracy",
+            "msr_aurc",
+            "gen_aurc",
+            "energy_aurc",
+            "deep_gambler_margin_aurc",
+            "deep_gambler_reservation_aurc",
             "msr_augrc",
             "gen_augrc",
             "energy_augrc",
@@ -129,6 +141,7 @@ def main():
         required=required_id,
     )
     id_summary["best_augrc"] = float(value)
+    id_summary["best_aurc"] = float(best_aurc)
     id_summary["best_is_probabilistic"] = float(best in {"msr", "gen", "entropy"})
     scores["experiments"].setdefault("cifar10_id_failure", {"results": {}})
     scores["experiments"]["cifar10_id_failure"].setdefault("results", {})[args.method_name] = id_summary
@@ -139,21 +152,36 @@ def main():
             continue
         ood_metrics = evaluate_ood(test_logits, test_labels, split_scores["test"], split_scores[ood_split])
         best, value = summarize_best({k: v for k, v in ood_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
+        _, best_ood_auroc = summarize_highest(
+            {k: v for k, v in ood_metrics.items() if not k.startswith("global_proj_")},
+            "_ood_auroc",
+        )
         summary_names = [
             "id_classification_accuracy",
             "msr_augrc",
+            "msr_ood_auroc",
             "energy_augrc",
+            "energy_ood_auroc",
             "ctmmean_augrc",
+            "ctmmean_ood_auroc",
             "fdbd_augrc",
+            "fdbd_ood_auroc",
             "nnguide_augrc",
+            "nnguide_ood_auroc",
             "pca_recerror_augrc",
+            "pca_recerror_ood_auroc",
             "global_proj_energy_augrc",
+            "global_proj_energy_ood_auroc",
             "global_proj_ctmmean_augrc",
+            "global_proj_ctmmean_ood_auroc",
             "global_proj_nnguide_augrc",
+            "global_proj_nnguide_ood_auroc",
             "global_proj_pca_recerror_augrc",
+            "global_proj_pca_recerror_ood_auroc",
         ]
         ood_summary = keep_metrics(ood_metrics, summary_names)
         ood_summary["best_augrc"] = float(value)
+        ood_summary["best_ood_auroc"] = float(best_ood_auroc)
         ood_summary["best_is_geometry_aware"] = float(best in {"ctm", "ctmmean", "fdbd", "nnguide", "mahalanobis", "pca_recerror"})
         scores["experiments"].setdefault(exp_name, {"results": {}})
         scores["experiments"][exp_name].setdefault("results", {})[args.method_name] = ood_summary
