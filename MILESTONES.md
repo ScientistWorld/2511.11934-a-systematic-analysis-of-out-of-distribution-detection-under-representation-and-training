@@ -37,5 +37,9 @@
 - Tightened the default evaluator to write the AURC and OOD AUROC fields already declared in `reference.json`.
 - Prepared a CPU-only validation job to refresh `scores.json` from existing artifacts and enforce that the proposed method reports every declared compact-target metric.
 
+### [2026-05-28 21:31] - core_claim_plus
+- Final verification narrowed the public score files to method-agnostic metrics and moved detector-specific values to sidecar diagnostics only.
+- Submitting a CPU-only validation refresh so `scores.json`, train/test scores, and validator output are regenerated under the patched evaluator.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Pending final CPU score refresh before permanent done signal.

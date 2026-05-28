@@ -5,28 +5,12 @@
         "cnn_csf_reproduction": {
           "best_augrc": 6.20528374538032,
           "best_aurc": 6.847932338541098,
-          "classification_accuracy": 0.9323187825390469,
-          "deep_gambler_margin_augrc": 6.29012724761103,
-          "deep_gambler_margin_aurc": 6.936324329697881,
-          "deep_gambler_reservation_augrc": 7.831905294763809,
-          "deep_gambler_reservation_aurc": 9.16975759594292,
-          "energy_augrc": 7.2633415605334335,
-          "energy_aurc": 8.390425543618395,
-          "gen_augrc": 6.683871667226144,
-          "gen_aurc": 7.507800043722216,
-          "msr_augrc": 6.289806478226415,
-          "msr_aurc": 6.935419715720823
+          "classification_accuracy": 0.9323187825390469
         },
         "vgg13_ce_baseline": {
           "best_augrc": 7.2857954174564945,
           "best_aurc": 8.270965742981515,
-          "classification_accuracy": 0.9279134961954345,
-          "energy_augrc": 9.071999735686028,
-          "energy_aurc": 11.097987404558953,
-          "gen_augrc": 8.266227041532737,
-          "gen_aurc": 9.833901390652661,
-          "msr_augrc": 7.2857954174564945,
-          "msr_aurc": 8.270965742981515
+          "classification_accuracy": 0.9279134961954345
         }
       }
     },
@@ -35,52 +19,12 @@
         "cnn_csf_reproduction": {
           "best_augrc": 146.44304773374088,
           "best_ood_auroc": 0.9502268481451828,
-          "ctmmean_augrc": 151.9601571059098,
-          "ctmmean_ood_auroc": 0.928130992766722,
-          "energy_augrc": 147.09898671874905,
-          "energy_ood_auroc": 0.9475998324432742,
-          "fdbd_augrc": 162.2851528251533,
-          "fdbd_ood_auroc": 0.8867795267141548,
-          "global_proj_ctmmean_augrc": 153.18667756449085,
-          "global_proj_ctmmean_ood_auroc": 0.92321881560231,
-          "global_proj_energy_augrc": 146.70225462334582,
-          "global_proj_energy_ood_auroc": 0.9491887324292424,
-          "global_proj_nnguide_augrc": 146.61251760176648,
-          "global_proj_nnguide_ood_auroc": 0.9495477825559416,
-          "global_proj_pca_recerror_augrc": 307.41829766208014,
-          "global_proj_pca_recerror_ood_auroc": 0.3055258639901612,
-          "id_classification_accuracy": 0.9323187825390469,
-          "msr_augrc": 149.21235798150266,
-          "msr_ood_auroc": 0.9391348130050432,
-          "nnguide_augrc": 146.58589704991044,
-          "nnguide_ood_auroc": 0.9496547409749105,
-          "pca_recerror_augrc": 149.82939661170184,
-          "pca_recerror_ood_auroc": 0.9366646237952562
+          "id_classification_accuracy": 0.9323187825390469
         },
         "vgg13_ce_baseline": {
           "best_augrc": 140.49272727468787,
           "best_ood_auroc": 0.9765087857942807,
-          "ctmmean_augrc": 145.38579572963945,
-          "ctmmean_ood_auroc": 0.9569088157880642,
-          "energy_augrc": 142.84678482890848,
-          "energy_ood_auroc": 0.9670792309289814,
-          "fdbd_augrc": 147.30999203121954,
-          "fdbd_ood_auroc": 0.9492011390726738,
-          "global_proj_ctmmean_augrc": 146.07704160911138,
-          "global_proj_ctmmean_ood_auroc": 0.9541397468427915,
-          "global_proj_energy_augrc": 142.72683257689226,
-          "global_proj_energy_ood_auroc": 0.9675597189015779,
-          "global_proj_nnguide_augrc": 142.33583395606277,
-          "global_proj_nnguide_ood_auroc": 0.9691259265504765,
-          "global_proj_pca_recerror_augrc": 320.6722243249451,
-          "global_proj_pca_recerror_ood_auroc": 0.25477092938917384,
-          "id_classification_accuracy": 0.9279134961954345,
-          "msr_augrc": 143.89150381347665,
-          "msr_ood_auroc": 0.9628942688030442,
-          "nnguide_augrc": 142.26720970832537,
-          "nnguide_ood_auroc": 0.9694008119745688,
-          "pca_recerror_augrc": 140.49272727468787,
-          "pca_recerror_ood_auroc": 0.9765087857942807
+          "id_classification_accuracy": 0.9279134961954345
         }
       }
     },
@@ -89,52 +33,12 @@
         "cnn_csf_reproduction": {
           "best_augrc": 155.8551273385727,
           "best_ood_auroc": 0.9084028800523646,
-          "ctmmean_augrc": 157.33701059277237,
-          "ctmmean_ood_auroc": 0.9024692205497727,
-          "energy_augrc": 156.78669453445366,
-          "energy_ood_auroc": 0.9046729778754067,
-          "fdbd_augrc": 163.05573436173293,
-          "fdbd_ood_auroc": 0.8795721940707089,
-          "global_proj_ctmmean_augrc": 157.49507871714667,
-          "global_proj_ctmmean_ood_auroc": 0.9018366782323624,
-          "global_proj_energy_augrc": 155.81447382753802,
-          "global_proj_energy_ood_auroc": 0.9085656526574751,
-          "global_proj_nnguide_augrc": 157.42217082302275,
-          "global_proj_nnguide_ood_auroc": 0.902128594171666,
-          "global_proj_pca_recerror_augrc": 291.42683692824664,
-          "global_proj_pca_recerror_ood_auroc": 0.3655872710782723,
-          "id_classification_accuracy": 0.9323187825390469,
-          "msr_augrc": 157.6195936242133,
-          "msr_ood_auroc": 0.9013334525959024,
-          "nnguide_augrc": 157.86836367150298,
-          "nnguide_ood_auroc": 0.9003420824908681,
-          "pca_recerror_augrc": 170.69006542487725,
-          "pca_recerror_ood_auroc": 0.8490050936211166
+          "id_classification_accuracy": 0.9323187825390469
         },
         "vgg13_ce_baseline": {
           "best_augrc": 156.95933698749894,
           "best_ood_auroc": 0.9064130337474741,
-          "ctmmean_augrc": 158.42606295008812,
-          "ctmmean_ood_auroc": 0.9005389856285594,
-          "energy_augrc": 157.68341414033782,
-          "energy_ood_auroc": 0.9035134561787233,
-          "fdbd_augrc": 165.0049962976293,
-          "fdbd_ood_auroc": 0.8741937248041722,
-          "global_proj_ctmmean_augrc": 158.7559164536399,
-          "global_proj_ctmmean_ood_auroc": 0.8992179082703797,
-          "global_proj_energy_augrc": 157.1925047924226,
-          "global_proj_energy_ood_auroc": 0.9054793098559512,
-          "global_proj_nnguide_augrc": 157.27270651454145,
-          "global_proj_nnguide_ood_auroc": 0.9051579667147723,
-          "global_proj_pca_recerror_augrc": 297.9029467826344,
-          "global_proj_pca_recerror_ood_auroc": 0.342002283016745,
-          "id_classification_accuracy": 0.9279134961954345,
-          "msr_augrc": 158.2447392084864,
-          "msr_ood_auroc": 0.9012602224565386,
-          "nnguide_augrc": 157.2816226495926,
-          "nnguide_ood_auroc": 0.9051224360910323,
-          "pca_recerror_augrc": 172.15538866193822,
-          "pca_recerror_ood_auroc": 0.8455600479733089
+          "id_classification_accuracy": 0.9279134961954345
         }
       }
     }

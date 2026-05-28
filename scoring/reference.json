@@ -1,74 +1,24 @@
 {
   "experiments": {
     "cifar10_id_failure": {
-      "description": "CIFAR-10 in-distribution failure detection with threshold-free selective-risk metrics over method-produced confidence scores.",
+      "description": "CIFAR-10 in-distribution failure detection with threshold-free selective-risk metrics over submitted confidence scores.",
       "weight": 0.3,
       "primary_metric": "best_augrc",
       "metrics": {
         "best_augrc": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Lowest generalized risk-coverage area among the reported ID confidence scores."
+          "description": "Lowest generalized risk-coverage area among the submitted confidence scores."
         },
         "best_aurc": {
           "higher_is_better": false,
-          "coefficient": 0.5,
-          "description": "Lowest selective risk-coverage area among the reported ID confidence scores."
+          "coefficient": 0.25,
+          "description": "Lowest selective risk-coverage area among the submitted confidence scores."
         },
         "classification_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "CIFAR-10 classification accuracy, included to catch confidence gains from a weaker classifier."
-        },
-        "msr_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Generalized risk-coverage area when maximum softmax response is used as confidence."
-        },
-        "msr_aurc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Selective risk-coverage area when maximum softmax response is used as confidence."
-        },
-        "gen_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Generalized risk-coverage area for the GEN confidence score."
-        },
-        "gen_aurc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Selective risk-coverage area for the GEN confidence score."
-        },
-        "energy_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Generalized risk-coverage area for the energy confidence score."
-        },
-        "energy_aurc": {
-          "higher_is_better": false,
-          "coefficient": 0.15,
-          "description": "Selective risk-coverage area for the energy confidence score."
-        },
-        "deep_gambler_margin_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.5,
-          "description": "Generalized risk-coverage area for the Deep Gamblers margin score when present."
-        },
-        "deep_gambler_margin_aurc": {
-          "higher_is_better": false,
-          "coefficient": 0.25,
-          "description": "Selective risk-coverage area for the Deep Gamblers margin score when present."
-        },
-        "deep_gambler_reservation_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.5,
-          "description": "Generalized risk-coverage area for the Deep Gamblers reservation score when present."
-        },
-        "deep_gambler_reservation_aurc": {
-          "higher_is_better": false,
-          "coefficient": 0.25,
-          "description": "Selective risk-coverage area for the Deep Gamblers reservation score when present."
+          "description": "CIFAR-10 classification accuracy, included to discourage confidence gains from weaker classifiers."
         }
       },
       "results": {
@@ -82,124 +32,24 @@
       }
     },
     "cifar10_near_ood": {
-      "description": "CIFAR-10 near-OOD detection on CIFAR-100, scored against correctly classified CIFAR-10 samples.",
+      "description": "CIFAR-10 near-OOD detection on CIFAR-100, scored against correctly classified CIFAR-10 samples using submitted confidence scores.",
       "weight": 0.35,
       "primary_metric": "best_augrc",
       "metrics": {
         "best_augrc": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Lowest generalized risk-coverage area among the reported near-OOD confidence scores."
+          "description": "Lowest generalized risk-coverage area among the submitted near-OOD confidence scores."
         },
         "best_ood_auroc": {
           "higher_is_better": true,
-          "coefficient": 0.45,
+          "coefficient": 0.35,
           "description": "Highest AUROC for separating accepted ID samples from near-OOD samples."
         },
         "id_classification_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.2,
           "description": "CIFAR-10 ID accuracy on the same held-out slice used for the OOD comparison."
-        },
-        "msr_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.15,
-          "description": "Near-OOD generalized risk-coverage area for maximum softmax response."
-        },
-        "msr_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Near-OOD AUROC for maximum softmax response."
-        },
-        "energy_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Near-OOD generalized risk-coverage area for the energy score."
-        },
-        "energy_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Near-OOD AUROC for the energy score."
-        },
-        "ctmmean_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.3,
-          "description": "Near-OOD generalized risk-coverage area for the CTM-mean feature score."
-        },
-        "ctmmean_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Near-OOD AUROC for the CTM-mean feature score."
-        },
-        "fdbd_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.3,
-          "description": "Near-OOD generalized risk-coverage area for the fDBD feature score."
-        },
-        "fdbd_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Near-OOD AUROC for the fDBD feature score."
-        },
-        "nnguide_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Near-OOD generalized risk-coverage area for the NNGuide feature score."
-        },
-        "nnguide_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Near-OOD AUROC for the NNGuide feature score."
-        },
-        "pca_recerror_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Near-OOD generalized risk-coverage area for PCA reconstruction error."
-        },
-        "pca_recerror_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Near-OOD AUROC for PCA reconstruction error."
-        },
-        "global_proj_ctmmean_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Near-OOD generalized risk-coverage area after global projection for CTM-mean."
-        },
-        "global_proj_ctmmean_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Near-OOD AUROC after global projection for CTM-mean."
-        },
-        "global_proj_energy_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Near-OOD generalized risk-coverage area after global projection for energy."
-        },
-        "global_proj_energy_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Near-OOD AUROC after global projection for energy."
-        },
-        "global_proj_nnguide_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Near-OOD generalized risk-coverage area after global projection for NNGuide."
-        },
-        "global_proj_nnguide_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Near-OOD AUROC after global projection for NNGuide."
-        },
-        "global_proj_pca_recerror_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Near-OOD generalized risk-coverage area after global projection for PCA reconstruction error."
-        },
-        "global_proj_pca_recerror_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Near-OOD AUROC after global projection for PCA reconstruction error."
         }
       },
       "results": {
@@ -213,124 +63,24 @@
       }
     },
     "cifar10_mid_ood": {
-      "description": "CIFAR-10 mid-OOD detection on SVHN, scored against correctly classified CIFAR-10 samples.",
+      "description": "CIFAR-10 mid-OOD detection on SVHN, scored against correctly classified CIFAR-10 samples using submitted confidence scores.",
       "weight": 0.35,
       "primary_metric": "best_augrc",
       "metrics": {
         "best_augrc": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Lowest generalized risk-coverage area among the reported mid-OOD confidence scores."
+          "description": "Lowest generalized risk-coverage area among the submitted mid-OOD confidence scores."
         },
         "best_ood_auroc": {
           "higher_is_better": true,
-          "coefficient": 0.45,
+          "coefficient": 0.35,
           "description": "Highest AUROC for separating accepted ID samples from mid-OOD samples."
         },
         "id_classification_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.2,
           "description": "CIFAR-10 ID accuracy on the same held-out slice used for the OOD comparison."
-        },
-        "msr_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.15,
-          "description": "Mid-OOD generalized risk-coverage area for maximum softmax response."
-        },
-        "msr_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Mid-OOD AUROC for maximum softmax response."
-        },
-        "energy_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.25,
-          "description": "Mid-OOD generalized risk-coverage area for the energy score."
-        },
-        "energy_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mid-OOD AUROC for the energy score."
-        },
-        "ctmmean_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Mid-OOD generalized risk-coverage area for the CTM-mean feature score."
-        },
-        "ctmmean_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Mid-OOD AUROC for the CTM-mean feature score."
-        },
-        "fdbd_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Mid-OOD generalized risk-coverage area for the fDBD feature score."
-        },
-        "fdbd_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Mid-OOD AUROC for the fDBD feature score."
-        },
-        "nnguide_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.35,
-          "description": "Mid-OOD generalized risk-coverage area for the NNGuide feature score."
-        },
-        "nnguide_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Mid-OOD AUROC for the NNGuide feature score."
-        },
-        "pca_recerror_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Mid-OOD generalized risk-coverage area for PCA reconstruction error."
-        },
-        "pca_recerror_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Mid-OOD AUROC for PCA reconstruction error."
-        },
-        "global_proj_ctmmean_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.25,
-          "description": "Mid-OOD generalized risk-coverage area after global projection for CTM-mean."
-        },
-        "global_proj_ctmmean_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Mid-OOD AUROC after global projection for CTM-mean."
-        },
-        "global_proj_energy_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Mid-OOD generalized risk-coverage area after global projection for energy."
-        },
-        "global_proj_energy_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Mid-OOD AUROC after global projection for energy."
-        },
-        "global_proj_nnguide_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.25,
-          "description": "Mid-OOD generalized risk-coverage area after global projection for NNGuide."
-        },
-        "global_proj_nnguide_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Mid-OOD AUROC after global projection for NNGuide."
-        },
-        "global_proj_pca_recerror_augrc": {
-          "higher_is_better": false,
-          "coefficient": 0.2,
-          "description": "Mid-OOD generalized risk-coverage area after global projection for PCA reconstruction error."
-        },
-        "global_proj_pca_recerror_ood_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Mid-OOD AUROC after global projection for PCA reconstruction error."
         }
       },
       "results": {

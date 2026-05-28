@@ -252,23 +252,7 @@ def evaluate_artifact(path, method_name):
     best, value = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_augrc")
     _, best_aurc = summarize_best({k: v for k, v in id_metrics.items() if not k.startswith("global_proj_")}, "_aurc")
     required_id = ["deep_gambler_margin_augrc", "deep_gambler_reservation_augrc"] if loss_name == "deep_gambler" else []
-    id_summary = keep_metrics(
-        id_metrics,
-        [
-            "classification_accuracy",
-            "msr_aurc",
-            "gen_aurc",
-            "energy_aurc",
-            "deep_gambler_margin_aurc",
-            "deep_gambler_reservation_aurc",
-            "msr_augrc",
-            "gen_augrc",
-            "energy_augrc",
-            "deep_gambler_margin_augrc",
-            "deep_gambler_reservation_augrc",
-        ],
-        required=required_id,
-    )
+    id_summary = keep_metrics(id_metrics, ["classification_accuracy"], required=required_id)
     id_summary["best_augrc"] = float(value)
     id_summary["best_aurc"] = float(best_aurc)
     scores["experiments"]["cifar10_id_failure"] = {"results": {method_name: id_summary}}
@@ -281,32 +265,7 @@ def evaluate_artifact(path, method_name):
             {k: v for k, v in ood_metrics.items() if not k.startswith("global_proj_")},
             "_ood_auroc",
         )
-        ood_summary = keep_metrics(
-            ood_metrics,
-            [
-                "id_classification_accuracy",
-                "msr_augrc",
-                "msr_ood_auroc",
-                "energy_augrc",
-                "energy_ood_auroc",
-                "ctmmean_augrc",
-                "ctmmean_ood_auroc",
-                "fdbd_augrc",
-                "fdbd_ood_auroc",
-                "nnguide_augrc",
-                "nnguide_ood_auroc",
-                "pca_recerror_augrc",
-                "pca_recerror_ood_auroc",
-                "global_proj_energy_augrc",
-                "global_proj_energy_ood_auroc",
-                "global_proj_ctmmean_augrc",
-                "global_proj_ctmmean_ood_auroc",
-                "global_proj_nnguide_augrc",
-                "global_proj_nnguide_ood_auroc",
-                "global_proj_pca_recerror_augrc",
-                "global_proj_pca_recerror_ood_auroc",
-            ],
-        )
+        ood_summary = keep_metrics(ood_metrics, ["id_classification_accuracy"])
         ood_summary["best_augrc"] = float(value)
         ood_summary["best_ood_auroc"] = float(best_ood_auroc)
         scores["experiments"][exp_name] = {"results": {method_name: ood_summary}}

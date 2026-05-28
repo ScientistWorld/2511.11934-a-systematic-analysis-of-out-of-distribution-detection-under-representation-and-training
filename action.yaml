@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: core_claim_plus
-notes: "CPU validation job: refresh scores.json with newly emitted AURC/AUROC metrics from existing artifacts, rerun train/test evaluators, and validate schema/comparison."
+notes: "Final verification CPU refresh: regenerate scores*.json with method-agnostic public metrics from existing artifacts, rerun train/test evaluators, and validate schema/comparison."

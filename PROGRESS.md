@@ -67,6 +67,7 @@
 - The VGG-13 cross-entropy baseline is now present in `scores.json`, giving future agents a scored non-abstention training-paradigm comparison through the same artifact and evaluator interface.
 - Final CPU validation job (`543770c5-7e2`) passed after declaring the CE baseline in `reference.json`; the packaged gym validates with the existing Deep Gamblers and CE artifacts. A later strict consistency check rejected the unreproduced projection ablation, so projection deltas are now opt-in diagnostics rather than default scored results.
 - Current evaluator repair: `eval/evaluate_artifacts.py` now emits the AURC and OOD AUROC metrics already declared in `reference.json`, matching the richer train/test slice evaluators. The next CPU job refreshes `scoring/scores.json` from saved artifacts and validates that the proposed method has every declared metric for the compact targets.
+- Final verification tightened the public scoring interface: `scores.json`, `scores_train.json`, and `scores_test.json` now expose only method-agnostic ranking and accuracy metrics, while detector-specific diagnostics remain in sidecar detail files for auditability.
 
 ## Remaining
 
@@ -86,6 +87,7 @@
 - The VGG-13 run fixed the previous ID failure gap, but the compact global PCA projection ablation is not yet reliable: CTMmean projection worsened both compact OOD settings in the latest run even though some other projected scores improved.
 - The CE baseline job exposed a packaging issue rather than a method failure: the validator rejects scored methods that are absent from `reference.json`. The reference now includes the baseline method name with `type: baseline`, but no fabricated paper metric values.
 - The final validation job confirmed that this packaging issue is resolved.
+- Final verification found that detector-specific diagnostic metrics were leaking into the public score files. The evaluators now keep those diagnostics out of `scores*.json`; the next CPU validation job refreshes the JSON scores from existing artifacts.
 
 ## Deviations from Paper
 
