@@ -25,5 +25,9 @@
 - CPU-only validation job confirmed the fixed `reference.json` declarations, preserved Deep Gamblers VGG-13 core-claim scores, and accepted the appended CE baseline scores.
 - Final packaged state validates with the method/evaluation separation intact: `eval/` scores saved artifacts and does not import `method/`.
 
+### [2026-05-28 21:18] - core_claim_plus
+- Strict validation rejected the unreproduced projection-filtering ablation because its primary metric did not match the paper reference.
+- Removed projection filtering from the default scored targets and made those deltas opt-in diagnostics until that secondary ablation is actually reproduced.
+
 ## Stop Justification
-- Stopped at `core_claim_plus`: the core ID failure-detection claim and two compact OOD settings are reproduced with the paper's Deep Gamblers training paradigm and confidence-score families, and a CE baseline is scored through the same evaluator. Higher milestones remain open because the projection-filtering ablation is not reliably reproduced and the wider paper matrix (additional OOD datasets, ViT, MCD, ConfidNet, DeVries, and more seeds) is not yet implemented.
+- Stopped at `core_claim_plus`: the core ID failure-detection claim and two compact OOD settings are reproduced with the paper's Deep Gamblers training paradigm and confidence-score families, and a CE baseline is scored through the same evaluator. Higher milestones remain open because the projection-filtering ablation is not reproduced in the accepted scores and the wider paper matrix (additional OOD datasets, ViT, MCD, ConfidNet, DeVries, and more seeds) is not yet implemented.

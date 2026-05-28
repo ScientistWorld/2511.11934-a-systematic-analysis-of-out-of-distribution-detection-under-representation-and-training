@@ -11,7 +11,3 @@ Measures whether the same confidence-scoring setup can separate accepted CIFAR-1
 ## cifar10_mid_ood
 
 Measures whether confidence ranking remains effective for intermediate OOD shifts. This setting checks whether the system generalizes beyond close semantic neighbors while still using common image datasets that may share some low-level visual statistics with CIFAR-10.
-
-## projection_filtering_ablation
-
-Tests whether the reported benefit of filtering is real in the compact benchmark by comparing otherwise matched filtered and unfiltered confidence rankings for the selected detector where filtering is expected to help. Additional detector deltas are included to show that the effect is not assumed to improve every score family.

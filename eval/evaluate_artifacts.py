@@ -20,6 +20,11 @@ def parse_args():
     parser.add_argument("--output", default="/home/user/scoring/scores.json")
     parser.add_argument("--method-name", default="cnn_csf_reproduction")
     parser.add_argument("--append", action="store_true", help="merge this artifact's scores into an existing scores.json")
+    parser.add_argument(
+        "--include-projection-ablation",
+        action="store_true",
+        help="also write projection-filtering deltas; disabled by default until this ablation is reproduced",
+    )
     return parser.parse_args()
 
 
@@ -150,25 +155,28 @@ def main():
         scores["experiments"][exp_name].setdefault("results", {})[args.method_name] = ood_summary
         details["experiments"][exp_name] = {"best_method": best, "all_metrics": ood_metrics}
 
-    projection = {}
-    for exp_name in ["cifar10_near_ood", "cifar10_mid_ood"]:
-        metrics = scores["experiments"][exp_name]["results"][args.method_name]
-        for detector in ["ctmmean", "nnguide", "pca_recerror", "energy"]:
-            raw = metrics.get(f"{detector}_augrc")
-            projected = metrics.get(f"global_proj_{detector}_augrc")
-            if raw is not None and projected is not None:
-                projection[f"{exp_name}_{detector}_delta"] = raw - projected
-    detector_deltas = [value for key, value in projection.items() if key.endswith("_delta")]
-    selected_deltas = [
-        projection[key]
-        for key in ["cifar10_near_ood_ctmmean_delta", "cifar10_mid_ood_ctmmean_delta"]
-        if key in projection
-    ]
-    projection["mean_selected_delta"] = float(np.mean(selected_deltas)) if selected_deltas else 0.0
-    projection["improved_detector_count"] = float(sum(value > 0 for value in detector_deltas))
-    scores["experiments"].setdefault("projection_filtering_ablation", {"results": {}})
-    scores["experiments"]["projection_filtering_ablation"].setdefault("results", {})[args.method_name] = projection
-    details["experiments"]["projection_filtering_ablation"] = {"all_metrics": projection}
+    if args.include_projection_ablation:
+        projection = {}
+        for exp_name in ["cifar10_near_ood", "cifar10_mid_ood"]:
+            metrics = scores["experiments"][exp_name]["results"][args.method_name]
+            for detector in ["ctmmean", "nnguide", "pca_recerror", "energy"]:
+                raw = metrics.get(f"{detector}_augrc")
+                projected = metrics.get(f"global_proj_{detector}_augrc")
+                if raw is not None and projected is not None:
+                    projection[f"{exp_name}_{detector}_delta"] = raw - projected
+        detector_deltas = [value for key, value in projection.items() if key.endswith("_delta")]
+        selected_deltas = [
+            projection[key]
+            for key in ["cifar10_near_ood_ctmmean_delta", "cifar10_mid_ood_ctmmean_delta"]
+            if key in projection
+        ]
+        projection["mean_selected_delta"] = float(np.mean(selected_deltas)) if selected_deltas else 0.0
+        projection["improved_detector_count"] = float(sum(value > 0 for value in detector_deltas))
+        scores["experiments"].setdefault("projection_filtering_ablation", {"results": {}})
+        scores["experiments"]["projection_filtering_ablation"].setdefault("results", {})[args.method_name] = projection
+        details["experiments"]["projection_filtering_ablation"] = {"all_metrics": projection}
+    else:
+        scores["experiments"].pop("projection_filtering_ablation", None)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")

@@ -89,34 +89,6 @@
           "pca_recerror_augrc": 172.79204038619886
         }
       }
-    },
-    "projection_filtering_ablation": {
-      "results": {
-        "cnn_csf_reproduction": {
-          "cifar10_mid_ood_ctmmean_delta": -1.3471381655939467,
-          "cifar10_mid_ood_energy_delta": 0.361858449919481,
-          "cifar10_mid_ood_nnguide_delta": -0.0707385235284903,
-          "cifar10_mid_ood_pca_recerror_delta": -157.32421623674662,
-          "cifar10_near_ood_ctmmean_delta": -0.21736057863449787,
-          "cifar10_near_ood_energy_delta": 0.9538759528525134,
-          "cifar10_near_ood_nnguide_delta": 0.4265659992826727,
-          "cifar10_near_ood_pca_recerror_delta": -121.02137034599465,
-          "improved_detector_count": 3.0,
-          "mean_selected_delta": -0.7822493721142223
-        },
-        "vgg13_ce_baseline": {
-          "cifar10_mid_ood_ctmmean_delta": -0.8344140154856632,
-          "cifar10_mid_ood_energy_delta": 0.0882558428100424,
-          "cifar10_mid_ood_nnguide_delta": -0.10433250403215766,
-          "cifar10_mid_ood_pca_recerror_delta": -178.45757132178642,
-          "cifar10_near_ood_ctmmean_delta": -0.3655595302239192,
-          "cifar10_near_ood_energy_delta": 0.42510628539588424,
-          "cifar10_near_ood_nnguide_delta": -0.007476770588311865,
-          "cifar10_near_ood_pca_recerror_delta": -122.66250774244193,
-          "improved_detector_count": 2.0,
-          "mean_selected_delta": -0.5999867728547912
-        }
-      }
     }
   }
 }

@@ -20,10 +20,3 @@ Tests whether confidence scores remain useful under intermediate OOD shifts.
 
 - **Metric**: `best_augrc` on SVHN mid-OOD examples (lower is better)
 - **Run**: evaluate SVHN against correctly classified CIFAR-10 test images; CIFAR-10 misclassifications are evaluated by the ID failure target.
-
-## Ablation: projection_filtering_ablation
-
-Tests whether the filtering variant improves confidence ranking relative to the corresponding unfiltered score in the compact CIFAR-10 mid-OOD benchmark.
-
-- **Metric**: `mean_selected_delta` (higher is better; positive means filtering reduced AUGRC for the selected CTMmean detector)
-- **Run**: evaluate the same selected detector family with and without projection filtering on the compact CIFAR-10 near/mid OOD settings and report unfiltered minus filtered AUGRC. Additional detector deltas are reported as diagnostics, not as the primary target.

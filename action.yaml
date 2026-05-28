@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Reproduced the core Deep Gamblers/CSF claim on CIFAR-10 ID failure plus CIFAR-100 and SVHN OOD settings; CE baseline scored; validation passes. Projection filtering and the wider paper matrix remain open, so stopping at core_claim_plus."
+notes: "Validation passes after removing the unreproduced projection-filtering ablation from default scored results. Core Deep Gamblers/CSF claim is reproduced on CIFAR-10 ID failure plus CIFAR-100 and SVHN OOD settings, with CE baseline scored; stopping at core_claim_plus."
