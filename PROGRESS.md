@@ -68,6 +68,7 @@
 - Final CPU validation job (`543770c5-7e2`) passed after declaring the CE baseline in `reference.json`; the packaged gym validates with the existing Deep Gamblers and CE artifacts. A later strict consistency check rejected the unreproduced projection ablation, so projection deltas are now opt-in diagnostics rather than default scored results.
 - Current evaluator repair: `eval/evaluate_artifacts.py` now emits the AURC and OOD AUROC metrics already declared in `reference.json`, matching the richer train/test slice evaluators. The next CPU job refreshes `scoring/scores.json` from saved artifacts and validates that the proposed method has every declared metric for the compact targets.
 - Final verification tightened the public scoring interface: `scores.json`, `scores_train.json`, and `scores_test.json` now expose only method-agnostic ranking and accuracy metrics, while detector-specific diagnostics remain in sidecar detail files for auditability.
+- Final CPU validation job (`de1171ed-bfa`) regenerated all score files under the patched evaluator, passed `python validate.py --compare`, and passed the explicit schema check for every declared proposed-method metric.
 
 ## Remaining
 
@@ -87,7 +88,7 @@
 - The VGG-13 run fixed the previous ID failure gap, but the compact global PCA projection ablation is not yet reliable: CTMmean projection worsened both compact OOD settings in the latest run even though some other projected scores improved.
 - The CE baseline job exposed a packaging issue rather than a method failure: the validator rejects scored methods that are absent from `reference.json`. The reference now includes the baseline method name with `type: baseline`, but no fabricated paper metric values.
 - The final validation job confirmed that this packaging issue is resolved.
-- Final verification found that detector-specific diagnostic metrics were leaking into the public score files. The evaluators now keep those diagnostics out of `scores*.json`; the next CPU validation job refreshes the JSON scores from existing artifacts.
+- Final verification found that detector-specific diagnostic metrics were leaking into the public score files. The evaluators now keep those diagnostics out of `scores*.json`, and CPU job `de1171ed-bfa` refreshed the JSON scores from existing artifacts successfully.
 
 ## Deviations from Paper
 
@@ -95,4 +96,4 @@
 - The paper's CNN setting uses a VGG-13 classifier. The validated run now uses a VGG-13-style CIFAR backbone trained from scratch; earlier smaller VGG-style runs are retained only as iteration history.
 - The first job trains for fewer epochs and on a subset by default. This scales resources, not the procedure; the classifier is still trained from scratch and evaluated with the same confidence-ranking metric family.
 - The final Deep Gamblers run uses a tuned reward of 12.0 on the compact CNN to avoid reservation collapse while preserving the paper's abstention objective exactly.
-- The next run replaces the compact CNN with a VGG-13-style CIFAR backbone to better match the paper's scratch-CNN setup while preserving the same Deep Gamblers and CSF evaluation procedure.
+- The validated core run uses a VGG-13-style CIFAR backbone to better match the paper's scratch-CNN setup while preserving the same Deep Gamblers and CSF evaluation procedure.

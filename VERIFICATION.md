@@ -18,13 +18,14 @@ The workspace claimed `core_claim_plus`. That claim is justified: the repository
 - Narrowed the ranking metrics in `reference.json` to method-agnostic scientific quantities: `best_augrc`, `best_aurc`, `best_ood_auroc`, and classifier-accuracy constraints.
 - Updated the full, train, and test evaluators so `scores*.json` contains only the public generic metrics while detailed detector diagnostics remain in sidecar `results/cifar10_csf/eval*_details.json` files.
 - Verified `scripts/download.sh` is self-contained, contains no `shared/` references, and all three public dataset URLs return HTTP 200 with expected file sizes.
-- Re-ran `python validate.py --compare`; static validation passes. A CPU validation job is being submitted to refresh full-slice `scores.json` from the saved artifacts under the patched evaluator.
+- Re-ran `python validate.py --compare`; static validation passes.
+- CPU validation job `de1171ed-bfa` regenerated `scores.json`, `scores_train.json`, and `scores_test.json` from saved artifacts under the patched evaluator. It exited 0, `python validate.py --compare` passed in-container, and the schema check confirmed every declared proposed-method metric is present.
 
 ## Final Judgment
 
-Pending the CPU score-refresh job, the workspace is structurally ready to serve as a gym. From-scratch agents can use the method-agnostic problem, data, and artifact-based evaluator without importing from `method/`; improve-mode agents can build on the implemented paper method and compare against the saved proposed-method and CE baseline scores. The main limitation is scope: this is a compact CIFAR-10/CIFAR-100/SVHN reproduction, not the paper's full matrix of datasets, architectures, and statistical analyses.
+The workspace is ready to serve as a gym. From-scratch agents can use the method-agnostic problem, data, and artifact-based evaluator without importing from `method/`; improve-mode agents can build on the implemented paper method and compare against the saved proposed-method and CE baseline scores. The main limitation is scope: this is a compact CIFAR-10/CIFAR-100/SVHN reproduction, not the paper's full matrix of datasets, architectures, and statistical analyses.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
+- Ready for gym use: yes
 - Confidence: high
 - Key limitation: compact public-data reproduction only

@@ -41,5 +41,9 @@
 - Final verification narrowed the public score files to method-agnostic metrics and moved detector-specific values to sidecar diagnostics only.
 - Submitting a CPU-only validation refresh so `scores.json`, train/test scores, and validator output are regenerated under the patched evaluator.
 
+### [2026-05-28 21:36] - core_claim_plus
+- CPU validation job `de1171ed-bfa` exited successfully, regenerated full/train/test scores with the public metric set, and passed `python validate.py --compare`.
+- The explicit schema check confirmed the proposed method reports every declared compact-target metric.
+
 ## Stop Justification
-- Pending final CPU score refresh before permanent done signal.
+- Completed final verification at `core_claim_plus`; remaining work is limited to broader paper coverage beyond the compact gym.
