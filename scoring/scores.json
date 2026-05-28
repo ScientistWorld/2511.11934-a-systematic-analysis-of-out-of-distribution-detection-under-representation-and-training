@@ -4,10 +4,12 @@
       "results": {
         "cnn_csf_reproduction": {
           "best_augrc": 5.904719999999999,
+          "best_aurc": 6.544047411115509,
           "classification_accuracy": 0.9358
         },
         "vgg13_ce_baseline": {
           "best_augrc": 6.5508,
+          "best_aurc": 7.414605801223825,
           "classification_accuracy": 0.9338
         }
       }
@@ -16,10 +18,12 @@
       "results": {
         "cnn_csf_reproduction": {
           "best_augrc": 146.45342266376684,
+          "best_ood_auroc": 0.9479502457790127,
           "id_classification_accuracy": 0.9358
         },
         "vgg13_ce_baseline": {
           "best_augrc": 140.09483903769745,
+          "best_ood_auroc": 0.9745168130220604,
           "id_classification_accuracy": 0.9338
         }
       }
@@ -28,10 +32,12 @@
       "results": {
         "cnn_csf_reproduction": {
           "best_augrc": 157.83857827586962,
+          "best_ood_auroc": 0.9023595640094038,
           "id_classification_accuracy": 0.9358
         },
         "vgg13_ce_baseline": {
           "best_augrc": 158.06572243932132,
+          "best_ood_auroc": 0.9025488969800813,
           "id_classification_accuracy": 0.9338
         }
       }
