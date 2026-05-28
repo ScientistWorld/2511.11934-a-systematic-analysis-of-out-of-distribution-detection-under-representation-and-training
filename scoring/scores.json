@@ -21,6 +21,7 @@
           "energy_augrc": 162.97168000000002,
           "fdbd_augrc": 170.41973,
           "global_proj_ctmmean_augrc": 180.65112000000002,
+          "global_proj_energy_augrc": 162.87765000000002,
           "global_proj_nnguide_augrc": 162.1553,
           "global_proj_pca_recerror_augrc": 275.13137,
           "id_classification_accuracy": 0.8972,
@@ -39,6 +40,7 @@
           "energy_augrc": 181.77476,
           "fdbd_augrc": 183.75562000000002,
           "global_proj_ctmmean_augrc": 190.51004,
+          "global_proj_energy_augrc": 181.80676999999997,
           "global_proj_nnguide_augrc": 183.42305000000002,
           "global_proj_pca_recerror_augrc": 286.79873,
           "id_classification_accuracy": 0.8972,
@@ -52,13 +54,15 @@
       "results": {
         "cnn_csf_reproduction": {
           "cifar10_mid_ood_ctmmean_delta": 2.339839999999981,
+          "cifar10_mid_ood_energy_delta": 0.09403000000000361,
           "cifar10_mid_ood_nnguide_delta": -0.2144100000000151,
           "cifar10_mid_ood_pca_recerror_delta": -45.69428000000002,
           "cifar10_near_ood_ctmmean_delta": 1.1642200000000003,
+          "cifar10_near_ood_energy_delta": -0.03200999999998544,
           "cifar10_near_ood_nnguide_delta": -0.084570000000042,
           "cifar10_near_ood_pca_recerror_delta": -58.32709,
-          "improved_detector_count": 2.0,
-          "mean_positive_delta": -16.802715000000017
+          "improved_detector_count": 3.0,
+          "mean_selected_delta": 1.7520299999999907
         }
       }
     }

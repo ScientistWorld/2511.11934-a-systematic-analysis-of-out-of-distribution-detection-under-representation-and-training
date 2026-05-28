@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
-gpus: 1
+gpus: 0
 test: true
 milestone: method_runs
-notes: "Run the improved full-data CIFAR-10 training recipe with augmentation and evaluate whether ID/near/mid confidence rankings support the core claim."
+notes: "CPU-only rerun of evaluation on the improved artifacts to regenerate scores.json with the corrected projection ablation metric and validate the gym."
