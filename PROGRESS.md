@@ -31,7 +31,7 @@
 
 ## Remaining
 
-- Reaching `core_claim` requires running the already wired Deep Gamblers configuration and replacing the diagnostic CE score with a paper-matched ID `best_augrc`.
+- Reaching `core_claim` requires completing the submitted Deep Gamblers configuration and replacing the diagnostic CE score with a paper-matched ID `best_augrc`.
 - Higher milestones would require adding more of the paper's axes: TinyImageNet/iSUN/LSUN/Places/Textures OOD datasets, ViT fine-tuning, additional confidence losses, and more seeds.
 
 ## Issues
@@ -42,6 +42,7 @@
 - The CPU evaluation rerun initially failed because `global_proj_energy_augrc` was emitted but not declared in `reference.json`; the reference metrics were fixed.
 - External validation then flagged the CIFAR-10 ID score: the paper's 3.9132 Table 2 value is for the Deep Gamblers training paradigm, while the existing artifact was trained with CE and scored 13.912. The method scripts now run `--loss deep_gambler` by default for reproduction, and the stale CE primary score has been removed from `scores.json`.
 - OOD evaluation was corrected to match the paper protocol: OOD examples are ranked against correctly classified ID examples only, while ID misclassifications are evaluated in the separate ID failure task.
+- Static validation passed immediately before the Deep Gamblers submission: Python source compiles, `reference.json` is valid, and `eval/`/`data/` do not import from `method/`.
 
 ## Deviations from Paper
 

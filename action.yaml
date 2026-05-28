@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: ""
+notes: "Run the paper-matched Deep Gamblers CIFAR-10 CSF reproduction: train from scratch, evaluate ID failure plus CIFAR-100/SVHN OOD, and validate scores."
