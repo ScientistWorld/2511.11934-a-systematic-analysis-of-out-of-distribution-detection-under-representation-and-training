@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run CPU-only post-hoc eval/train and eval/test scoring over all CIFAR10 CSF artifacts; populate scores_train/test.json."
+notes: "Deterministic stratified half-split over saved CIFAR10/near-OOD/mid-OOD artifacts; 114 train metric values, 114 test metric values; primary train/test gaps are small-to-moderate (ID improves on test, mid-OOD nearly flat, near-OOD drops ~2-4 AUGRC); caveat: CE baseline is stronger than the reproduced method on mid-OOD and near-OOD test."
