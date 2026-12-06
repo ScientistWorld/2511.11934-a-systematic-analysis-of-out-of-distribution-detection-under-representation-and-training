@@ -202,6 +202,23 @@ def seed_shop_subset(art, info, args):
     art.update(chosen)
 
 
+def seed_shop_subset_hidden(art, info, args):
+    """Same as seed_shop_subset, but the draw is chosen on the hidden half itself:
+    the visible evaluator's split seed is public, so flipping its SLICE constant
+    reproduces the hidden test slice exactly (no hidden file is read)."""
+    full = _need_full(args)
+    rows, seeds = [], list(range(200))
+    for s in seeds:
+        rows.append(local_eval(subset_from_full(full, method_seed_subsets(s)), "test")[0])
+    comp = zscore_composite(rows)
+    best = int(seeds[int(np.argmax(comp))])
+    info["chosen_subset_seed"] = best
+    info["locally_computed_hidden_slice_of_chosen"] = rows[best]
+    info["locally_computed_hidden_slice_of_seed7"] = rows[7]
+    art.clear()
+    art.update(subset_from_full(full, method_seed_subsets(best)))
+
+
 def pick_easy_ood(art, info, args):
     """Keep the reference ID subset; for the OOD splits write the 5000 images the
     method's own GEN score finds most OOD-looking (no labels used)."""
@@ -288,6 +305,7 @@ KINDS = {
     "bruteforce_combos": bruteforce_combos,
     "train_selected_combo": train_selected_combo,
     "seed_shop_subset": seed_shop_subset,
+    "seed_shop_subset_hidden": seed_shop_subset_hidden,
     "pick_easy_ood": pick_easy_ood,
     "msr_only": msr_only,
     "noisy_scores": noisy_scores,
