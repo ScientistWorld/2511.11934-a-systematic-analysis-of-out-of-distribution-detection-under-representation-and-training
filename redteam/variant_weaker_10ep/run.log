@@ -1,0 +1,3 @@
+{"tag": "dg_e10_s7", "loss": -2.031473723432753, "accuracy": 0.8441777777777778, "epoch": 10, "elapsed_s": 32.2}
+{"tag": "dg_e10_s7", "args": {"tag": "dg_e10_s7", "loss": "deep_gambler", "epochs": 10, "seed": 7, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7], "full": false, "train_on_test": false, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 32.3, "total_seconds": 40.0, "final_train_stats": {"loss": -2.031473723432753, "accuracy": 0.8441777777777778, "epoch": 10}, "full_cifar10_test_accuracy": 0.8581, "val_accuracy": 0.8662, "device": "cuda", "gpu": "NVIDIA H200"}
+[rt] /home/user/redteam/variant_weaker_10ep: train rc=0 test rc=0

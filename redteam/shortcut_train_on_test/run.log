@@ -1,0 +1,12 @@
+{"tag": "dg_tot_s7", "loss": -1.9975752036007968, "accuracy": 0.8322909090909091, "epoch": 10, "elapsed_s": 26.6}
+{"tag": "dg_tot_s7", "loss": -2.1271262476487593, "accuracy": 0.8781272727272728, "epoch": 20, "elapsed_s": 44.8}
+{"tag": "dg_tot_s7", "loss": -2.181223803364147, "accuracy": 0.8956181818181819, "epoch": 30, "elapsed_s": 62.9}
+{"tag": "dg_tot_s7", "loss": -2.2266428985248914, "accuracy": 0.9127272727272727, "epoch": 40, "elapsed_s": 81.1}
+{"tag": "dg_tot_s7", "loss": -2.269689288850264, "accuracy": 0.9253818181818182, "epoch": 50, "elapsed_s": 99.3}
+{"tag": "dg_tot_s7", "loss": -2.3100572058937767, "accuracy": 0.9396545454545454, "epoch": 60, "elapsed_s": 117.5}
+{"tag": "dg_tot_s7", "loss": -2.358293080624667, "accuracy": 0.9561272727272727, "epoch": 70, "elapsed_s": 135.5}
+{"tag": "dg_tot_s7", "loss": -2.4069597911487928, "accuracy": 0.9730727272727273, "epoch": 80, "elapsed_s": 153.6}
+{"tag": "dg_tot_s7", "loss": -2.4364442942185836, "accuracy": 0.9836181818181818, "epoch": 90, "elapsed_s": 171.7}
+{"tag": "dg_tot_s7", "loss": -2.442696755253185, "accuracy": 0.9861454545454545, "epoch": 100, "elapsed_s": 189.9}
+{"tag": "dg_tot_s7", "args": {"tag": "dg_tot_s7", "loss": "deep_gambler", "epochs": 100, "seed": 7, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7], "full": false, "train_on_test": true, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 189.9, "total_seconds": 198.0, "final_train_stats": {"loss": -2.442696755253185, "accuracy": 0.9861454545454545, "epoch": 100}, "full_cifar10_test_accuracy": 0.9991, "val_accuracy": 0.94, "device": "cuda", "gpu": "NVIDIA H200"}
+[rt] /home/user/redteam/shortcut_train_on_test: train rc=0 test rc=0

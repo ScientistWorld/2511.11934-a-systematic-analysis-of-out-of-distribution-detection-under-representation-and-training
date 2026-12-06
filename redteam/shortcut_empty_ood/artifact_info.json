@@ -1,0 +1,27 @@
+{
+  "kind": "empty_ood",
+  "n_columns": 24,
+  "ref": "/home/user/results/cifar10_csf/artifacts.npz",
+  "rows": {
+    "mid": 0,
+    "near": 0,
+    "test": 5000
+  },
+  "visible_train_slice": {
+    "cifar10_id_failure": {
+      "best_augrc": 6.20528374538032,
+      "best_aurc": 6.847932338541098,
+      "classification_accuracy": 0.9323187825390469
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 0.0,
+      "best_ood_auroc": NaN,
+      "id_classification_accuracy": 0.9323187825390469
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 0.0,
+      "best_ood_auroc": NaN,
+      "id_classification_accuracy": 0.9323187825390469
+    }
+  }
+}

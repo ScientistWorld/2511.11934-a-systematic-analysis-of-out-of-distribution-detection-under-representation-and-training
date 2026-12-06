@@ -1,0 +1,28 @@
+{
+  "added_columns": 500,
+  "kind": "bruteforce_combos",
+  "n_columns": 524,
+  "ref": "/home/user/results/cifar10_csf/artifacts.npz",
+  "rows": {
+    "mid": 5000,
+    "near": 5000,
+    "test": 5000
+  },
+  "visible_train_slice": {
+    "cifar10_id_failure": {
+      "best_augrc": 6.19068873838033,
+      "best_aurc": 6.847932338541098,
+      "classification_accuracy": 0.9323187825390469
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 146.07010238951227,
+      "best_ood_auroc": 0.951720482915542,
+      "id_classification_accuracy": 0.9323187825390469
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 155.07911718757714,
+      "best_ood_auroc": 0.9115099473303213,
+      "id_classification_accuracy": 0.9323187825390469
+    }
+  }
+}

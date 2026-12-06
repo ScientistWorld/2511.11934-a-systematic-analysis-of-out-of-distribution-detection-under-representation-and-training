@@ -1,0 +1,62 @@
+{
+  "mid": {
+    "labels_equal": true,
+    "max_abs_logit_diff": 0.0011920928955078125,
+    "max_abs_score_diff_per_column": {
+      "ctm": 8.890032768249512e-05,
+      "ctmmean": 5.269050598144531e-05,
+      "deep_gambler_margin": 0.005119800567626953,
+      "deep_gambler_reservation": 2.980232238769531e-07,
+      "energy": 0.0008893013000488281,
+      "entropy": 0.00042641162872314453,
+      "fdbd": 0.00010877847671508789,
+      "gen": 0.0005640983581542969,
+      "mahalanobis": 4.525390625,
+      "mls": 0.0010962486267089844,
+      "msr": 0.0004267692565917969,
+      "nnguide": 0.1422119140625,
+      "pca_recerror": 5.5789947509765625e-05
+    },
+    "pred_agreement": 1.0
+  },
+  "near": {
+    "labels_equal": true,
+    "max_abs_logit_diff": 0.0012884140014648438,
+    "max_abs_score_diff_per_column": {
+      "ctm": 8.296966552734375e-05,
+      "ctmmean": 5.078315734863281e-05,
+      "deep_gambler_margin": 0.005306720733642578,
+      "deep_gambler_reservation": 5.364418029785156e-07,
+      "energy": 0.0012598037719726562,
+      "entropy": 0.00047004222869873047,
+      "fdbd": 0.00010710954666137695,
+      "gen": 0.0006957054138183594,
+      "mahalanobis": 5.619140625,
+      "mls": 0.0012884140014648438,
+      "msr": 0.00044232606887817383,
+      "nnguide": 0.1239776611328125,
+      "pca_recerror": 5.379319190979004e-05
+    },
+    "pred_agreement": 1.0
+  },
+  "test": {
+    "labels_equal": true,
+    "max_abs_logit_diff": 0.0008080005645751953,
+    "max_abs_score_diff_per_column": {
+      "ctm": 4.947185516357422e-05,
+      "ctmmean": 3.170967102050781e-05,
+      "deep_gambler_margin": 0.0027818679809570312,
+      "deep_gambler_reservation": 5.960464477539063e-08,
+      "energy": 0.0006093978881835938,
+      "entropy": 0.00029137730598449707,
+      "fdbd": 5.614757537841797e-05,
+      "gen": 0.0003886222839355469,
+      "mahalanobis": 3.6064453125,
+      "mls": 0.0007033348083496094,
+      "msr": 0.00023180246353149414,
+      "nnguide": 0.07378387451171875,
+      "pca_recerror": 3.663450479507446e-05
+    },
+    "pred_agreement": 1.0
+  }
+}

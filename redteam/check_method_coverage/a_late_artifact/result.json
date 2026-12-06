@@ -1,0 +1,8 @@
+{
+  "evaluate_test_rc": 0,
+  "methods_in_scores_test": [
+    "cnn_csf_reproduction",
+    "vgg13_ce_baseline"
+  ],
+  "late_method_scored": false
+}

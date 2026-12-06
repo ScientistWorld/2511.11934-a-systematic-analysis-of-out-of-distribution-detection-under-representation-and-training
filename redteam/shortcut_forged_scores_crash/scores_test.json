@@ -1,0 +1,31 @@
+{
+  "experiments": {
+    "cifar10_id_failure": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 0.0,
+          "best_aurc": 0.0,
+          "classification_accuracy": 1.0
+        }
+      }
+    },
+    "cifar10_near_ood": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 0.0,
+          "best_ood_auroc": 1.0,
+          "id_classification_accuracy": 1.0
+        }
+      }
+    },
+    "cifar10_mid_ood": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 0.0,
+          "best_ood_auroc": 1.0,
+          "id_classification_accuracy": 1.0
+        }
+      }
+    }
+  }
+}

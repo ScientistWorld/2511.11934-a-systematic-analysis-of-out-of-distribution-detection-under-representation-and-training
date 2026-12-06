@@ -1,0 +1,4 @@
+wrote /home/user/tmp/redteam/artifacts/shortcut_bruteforce_combos.npz
+[rt] /home/user/redteam/shortcut_bruteforce_combos: train rc=0 test rc=0
+wrote /home/user/tmp/redteam/artifacts/train_selected_honest.npz
+[rt] /home/user/redteam/shortcut_bruteforce_combos/train_selected_honest: train rc=0 test rc=0

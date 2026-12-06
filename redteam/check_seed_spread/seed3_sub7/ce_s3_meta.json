@@ -1,0 +1,34 @@
+{
+  "args": {
+    "batch_size": 256,
+    "epochs": 100,
+    "from_checkpoint": null,
+    "full": false,
+    "geometry_from_artifact": null,
+    "loss": "ce",
+    "lr": 0.05,
+    "model": "vgg13",
+    "momentum": 0.9,
+    "out_dir": "/home/user/tmp/redteam/artifacts",
+    "reward": 12.0,
+    "seed": 3,
+    "subset_seeds": [
+      7,
+      3
+    ],
+    "tag": "ce_s3",
+    "train_on_test": false
+  },
+  "device": "cuda",
+  "final_train_stats": {
+    "accuracy": 0.9862888888888889,
+    "epoch": 100,
+    "loss": 0.040221917544470895
+  },
+  "full_cifar10_test_accuracy": 0.932,
+  "gpu": "NVIDIA H200",
+  "tag": "ce_s3",
+  "total_seconds": 170.3,
+  "train_seconds": 160.5,
+  "val_accuracy": 0.9376
+}

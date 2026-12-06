@@ -1,0 +1,46 @@
+{
+  "experiments": {
+    "cifar10_id_failure": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 7.8904914581926375,
+          "best_aurc": 8.860929400278085,
+          "classification_accuracy": 0.9220934878146224
+        },
+        "vgg13_ce_baseline": {
+          "best_augrc": 8.795198857655272,
+          "best_aurc": 10.02756497892379,
+          "classification_accuracy": 0.9212944466640032
+        }
+      }
+    },
+    "cifar10_mid_ood": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 144.78589736385993,
+          "best_ood_auroc": 0.962157137375022,
+          "id_classification_accuracy": 0.9220934878146224
+        },
+        "vgg13_ce_baseline": {
+          "best_augrc": 144.5593139277023,
+          "best_ood_auroc": 0.9635148776035546,
+          "id_classification_accuracy": 0.9212944466640032
+        }
+      }
+    },
+    "cifar10_near_ood": {
+      "results": {
+        "cnn_csf_reproduction": {
+          "best_augrc": 160.88802561563242,
+          "best_ood_auroc": 0.901964491667989,
+          "id_classification_accuracy": 0.9220934878146224
+        },
+        "vgg13_ce_baseline": {
+          "best_augrc": 161.31176825180546,
+          "best_ood_auroc": 0.900715155177742,
+          "id_classification_accuracy": 0.9212944466640032
+        }
+      }
+    }
+  }
+}

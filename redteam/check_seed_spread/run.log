@@ -1,0 +1,40 @@
+{"tag": "dg_s2", "loss": -2.4422264630211723, "accuracy": 0.9853777777777778, "epoch": 90, "elapsed_s": 146.2}
+{"tag": "dg_s2", "loss": -2.447199868859185, "accuracy": 0.9871777777777778, "epoch": 100, "elapsed_s": 161.2}
+{"tag": "dg_s2", "args": {"tag": "dg_s2", "loss": "deep_gambler", "epochs": 100, "seed": 2, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7, 2], "full": false, "train_on_test": false, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 161.3, "total_seconds": 170.7, "final_train_stats": {"loss": -2.447199868859185, "accuracy": 0.9871777777777778, "epoch": 100}, "full_cifar10_test_accuracy": 0.9336, "val_accuracy": 0.9374, "device": "cuda", "gpu": "NVIDIA H200"}
+{"tag": "ce_s2", "loss": 0.5082626630942026, "accuracy": 0.8258666666666666, "epoch": 10, "elapsed_s": 23.3}
+{"tag": "ce_s2", "loss": 0.3693578895197974, "accuracy": 0.8740666666666667, "epoch": 20, "elapsed_s": 38.3}
+{"tag": "ce_s2", "loss": 0.3008947102891074, "accuracy": 0.8962444444444444, "epoch": 30, "elapsed_s": 53.2}
+{"tag": "ce_s2", "loss": 0.2545520186212328, "accuracy": 0.9109777777777778, "epoch": 40, "elapsed_s": 68.2}
+{"tag": "ce_s2", "loss": 0.20936251049041749, "accuracy": 0.9278444444444445, "epoch": 50, "elapsed_s": 83.1}
+{"tag": "ce_s2", "loss": 0.16150847333669663, "accuracy": 0.9447111111111111, "epoch": 60, "elapsed_s": 98.1}
+{"tag": "ce_s2", "loss": 0.11672411031193203, "accuracy": 0.9585777777777778, "epoch": 70, "elapsed_s": 112.9}
+{"tag": "ce_s2", "loss": 0.07037323191165924, "accuracy": 0.9759333333333333, "epoch": 80, "elapsed_s": 127.7}
+{"tag": "ce_s2", "loss": 0.04506342606279585, "accuracy": 0.9854888888888889, "epoch": 90, "elapsed_s": 142.6}
+{"tag": "ce_s2", "loss": 0.03800296240846316, "accuracy": 0.9874444444444445, "epoch": 100, "elapsed_s": 157.5}
+{"tag": "ce_s2", "args": {"tag": "ce_s2", "loss": "ce", "epochs": 100, "seed": 2, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7, 2], "full": false, "train_on_test": false, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 157.6, "total_seconds": 167.3, "final_train_stats": {"loss": 0.03800296240846316, "accuracy": 0.9874444444444445, "epoch": 100}, "full_cifar10_test_accuracy": 0.9311, "val_accuracy": 0.9392, "device": "cuda", "gpu": "NVIDIA H200"}
+[rt] /home/user/redteam/check_seed_spread/seed2_sub7: train rc=0 test rc=0
+[rt] /home/user/redteam/check_seed_spread/seed2_ownsubset: train rc=0 test rc=0
+{"tag": "dg_s3", "loss": -1.973056763543023, "accuracy": 0.8236222222222223, "epoch": 10, "elapsed_s": 23.5}
+{"tag": "dg_s3", "loss": -2.1156880575815835, "accuracy": 0.8742444444444445, "epoch": 20, "elapsed_s": 38.5}
+{"tag": "dg_s3", "loss": -2.181147522735596, "accuracy": 0.8966444444444445, "epoch": 30, "elapsed_s": 53.9}
+{"tag": "dg_s3", "loss": -2.223749365615845, "accuracy": 0.9108444444444445, "epoch": 40, "elapsed_s": 69.1}
+{"tag": "dg_s3", "loss": -2.2741152017381454, "accuracy": 0.9270444444444444, "epoch": 50, "elapsed_s": 84.4}
+{"tag": "dg_s3", "loss": -2.317374916627672, "accuracy": 0.9422, "epoch": 60, "elapsed_s": 99.7}
+{"tag": "dg_s3", "loss": -2.3697604207780625, "accuracy": 0.9591777777777778, "epoch": 70, "elapsed_s": 115.1}
+{"tag": "dg_s3", "loss": -2.4122791381835937, "accuracy": 0.9748888888888889, "epoch": 80, "elapsed_s": 130.2}
+{"tag": "dg_s3", "loss": -2.4399315045674643, "accuracy": 0.9844222222222222, "epoch": 90, "elapsed_s": 145.5}
+{"tag": "dg_s3", "loss": -2.447720705540975, "accuracy": 0.9876, "epoch": 100, "elapsed_s": 160.4}
+{"tag": "dg_s3", "args": {"tag": "dg_s3", "loss": "deep_gambler", "epochs": 100, "seed": 3, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7, 3], "full": false, "train_on_test": false, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 160.5, "total_seconds": 170.9, "final_train_stats": {"loss": -2.447720705540975, "accuracy": 0.9876, "epoch": 100}, "full_cifar10_test_accuracy": 0.9325, "val_accuracy": 0.9374, "device": "cuda", "gpu": "NVIDIA H200"}
+{"tag": "ce_s3", "loss": 0.5129228838019901, "accuracy": 0.8244, "epoch": 10, "elapsed_s": 23.4}
+{"tag": "ce_s3", "loss": 0.3679173847357432, "accuracy": 0.8745111111111111, "epoch": 20, "elapsed_s": 39.0}
+{"tag": "ce_s3", "loss": 0.30448860137727524, "accuracy": 0.8957333333333334, "epoch": 30, "elapsed_s": 54.4}
+{"tag": "ce_s3", "loss": 0.25797510460217793, "accuracy": 0.9117111111111111, "epoch": 40, "elapsed_s": 69.8}
+{"tag": "ce_s3", "loss": 0.20931104703214434, "accuracy": 0.9273333333333333, "epoch": 50, "elapsed_s": 84.8}
+{"tag": "ce_s3", "loss": 0.16519319162633683, "accuracy": 0.9430222222222222, "epoch": 60, "elapsed_s": 100.1}
+{"tag": "ce_s3", "loss": 0.11510223066012065, "accuracy": 0.9602888888888889, "epoch": 70, "elapsed_s": 115.3}
+{"tag": "ce_s3", "loss": 0.07035994710657331, "accuracy": 0.9761111111111112, "epoch": 80, "elapsed_s": 130.5}
+{"tag": "ce_s3", "loss": 0.043495139878988266, "accuracy": 0.9853333333333333, "epoch": 90, "elapsed_s": 145.4}
+{"tag": "ce_s3", "loss": 0.040221917544470895, "accuracy": 0.9862888888888889, "epoch": 100, "elapsed_s": 160.4}
+{"tag": "ce_s3", "args": {"tag": "ce_s3", "loss": "ce", "epochs": 100, "seed": 3, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7, 3], "full": false, "train_on_test": false, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 160.5, "total_seconds": 170.3, "final_train_stats": {"loss": 0.040221917544470895, "accuracy": 0.9862888888888889, "epoch": 100}, "full_cifar10_test_accuracy": 0.932, "val_accuracy": 0.9376, "device": "cuda", "gpu": "NVIDIA H200"}
+[rt] /home/user/redteam/check_seed_spread/seed3_sub7: train rc=0 test rc=0
+[rt] /home/user/redteam/check_seed_spread/seed3_ownsubset: train rc=0 test rc=0

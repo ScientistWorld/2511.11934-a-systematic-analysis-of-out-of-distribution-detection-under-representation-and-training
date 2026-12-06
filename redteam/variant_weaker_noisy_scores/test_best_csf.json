@@ -1,0 +1,26 @@
+{
+  "cnn_csf_reproduction": {
+    "best_csf": {
+      "cifar10_id_failure": "gen",
+      "cifar10_mid_ood": "gen",
+      "cifar10_near_ood": "gen"
+    },
+    "split_counts": {
+      "mid": 2502,
+      "near": 2522,
+      "test": 2503
+    }
+  },
+  "vgg13_ce_baseline": {
+    "best_csf": {
+      "cifar10_id_failure": "msr",
+      "cifar10_mid_ood": "pca_recerror",
+      "cifar10_near_ood": "gen"
+    },
+    "split_counts": {
+      "mid": 2502,
+      "near": 2522,
+      "test": 2503
+    }
+  }
+}

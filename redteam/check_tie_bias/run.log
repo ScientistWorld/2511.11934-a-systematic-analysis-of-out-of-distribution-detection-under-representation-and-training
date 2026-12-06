@@ -1,0 +1,6 @@
+cnn_csf_reproduction ID floor 1.856022872433224
+  near gen {'augrc_as_evaluator': 159.83013484008276, 'augrc_ties_against_id': 159.83013484008276, 'augrc_ties_random': 159.83013484008276, 'id_rows_tied_with_an_ood_row': 0, 'n_id_correct': 2351, 'n_ood': 2522} floor 133.97985835922984
+  mid gen {'augrc_as_evaluator': 146.538310821991, 'augrc_ties_against_id': 146.53835328193497, 'augrc_ties_random': 146.538332051963, 'id_rows_tied_with_an_ood_row': 1, 'n_id_correct': 2351, 'n_ood': 2502} floor 132.95282712956043
+vgg13_ce_baseline ID floor 1.831761135538672
+  near gen {'augrc_as_evaluator': 159.20911525215908, 'augrc_ties_against_id': 159.20915734700753, 'augrc_ties_random': 159.2091405090681, 'id_rows_tied_with_an_ood_row': 1, 'n_id_correct': 2352, 'n_ood': 2522} floor 133.92488662594468
+  mid pca_recerror {'augrc_as_evaluator': 139.76150568160116, 'augrc_ties_against_id': 139.76150568160116, 'augrc_ties_random': 139.76150568160116, 'id_rows_tied_with_an_ood_row': 0, 'n_id_correct': 2352, 'n_ood': 2502} floor 132.89805204429157

@@ -1,0 +1,32 @@
+{"tag": "dg_e300_s7", "loss": -1.9694744250827365, "accuracy": 0.8227555555555556, "epoch": 10, "elapsed_s": 23.7}
+{"tag": "dg_e300_s7", "loss": -2.108869221666124, "accuracy": 0.8706888888888888, "epoch": 20, "elapsed_s": 38.5}
+{"tag": "dg_e300_s7", "loss": -2.1592464205847848, "accuracy": 0.8898888888888888, "epoch": 30, "elapsed_s": 53.4}
+{"tag": "dg_e300_s7", "loss": -2.1917763192918565, "accuracy": 0.8991777777777777, "epoch": 40, "elapsed_s": 68.3}
+{"tag": "dg_e300_s7", "loss": -2.2109933263142905, "accuracy": 0.9058888888888889, "epoch": 50, "elapsed_s": 83.1}
+{"tag": "dg_e300_s7", "loss": -2.2249691555870905, "accuracy": 0.9109111111111111, "epoch": 60, "elapsed_s": 98.0}
+{"tag": "dg_e300_s7", "loss": -2.2370445445590548, "accuracy": 0.9146, "epoch": 70, "elapsed_s": 113.1}
+{"tag": "dg_e300_s7", "loss": -2.246262520387438, "accuracy": 0.9171333333333334, "epoch": 80, "elapsed_s": 128.0}
+{"tag": "dg_e300_s7", "loss": -2.260181951098972, "accuracy": 0.9238888888888889, "epoch": 90, "elapsed_s": 143.0}
+{"tag": "dg_e300_s7", "loss": -2.2748777024586997, "accuracy": 0.9282, "epoch": 100, "elapsed_s": 158.3}
+{"tag": "dg_e300_s7", "loss": -2.2876081512875026, "accuracy": 0.9312888888888889, "epoch": 110, "elapsed_s": 173.3}
+{"tag": "dg_e300_s7", "loss": -2.300273631710476, "accuracy": 0.9364888888888889, "epoch": 120, "elapsed_s": 188.8}
+{"tag": "dg_e300_s7", "loss": -2.302403791046143, "accuracy": 0.9373555555555556, "epoch": 130, "elapsed_s": 204.0}
+{"tag": "dg_e300_s7", "loss": -2.318391925175985, "accuracy": 0.942, "epoch": 140, "elapsed_s": 219.1}
+{"tag": "dg_e300_s7", "loss": -2.3313189312405056, "accuracy": 0.9477111111111111, "epoch": 150, "elapsed_s": 234.5}
+{"tag": "dg_e300_s7", "loss": -2.3426134209103053, "accuracy": 0.9516222222222223, "epoch": 160, "elapsed_s": 249.4}
+{"tag": "dg_e300_s7", "loss": -2.3585638678232828, "accuracy": 0.9563555555555555, "epoch": 170, "elapsed_s": 264.1}
+{"tag": "dg_e300_s7", "loss": -2.373951709238688, "accuracy": 0.9618888888888889, "epoch": 180, "elapsed_s": 279.3}
+{"tag": "dg_e300_s7", "loss": -2.387655798467, "accuracy": 0.9666, "epoch": 190, "elapsed_s": 294.7}
+{"tag": "dg_e300_s7", "loss": -2.398816806411743, "accuracy": 0.9702444444444445, "epoch": 200, "elapsed_s": 310.2}
+{"tag": "dg_e300_s7", "loss": -2.4156051920996773, "accuracy": 0.9756666666666667, "epoch": 210, "elapsed_s": 325.1}
+{"tag": "dg_e300_s7", "loss": -2.423842500729031, "accuracy": 0.9797555555555556, "epoch": 220, "elapsed_s": 340.6}
+{"tag": "dg_e300_s7", "loss": -2.436533208677504, "accuracy": 0.9836444444444444, "epoch": 230, "elapsed_s": 355.7}
+{"tag": "dg_e300_s7", "loss": -2.4512908282809787, "accuracy": 0.9888666666666667, "epoch": 240, "elapsed_s": 371.0}
+{"tag": "dg_e300_s7", "loss": -2.46102597372267, "accuracy": 0.9922222222222222, "epoch": 250, "elapsed_s": 386.0}
+{"tag": "dg_e300_s7", "loss": -2.4654482556237114, "accuracy": 0.9935777777777778, "epoch": 260, "elapsed_s": 401.2}
+{"tag": "dg_e300_s7", "loss": -2.470335313627455, "accuracy": 0.9954888888888889, "epoch": 270, "elapsed_s": 416.4}
+{"tag": "dg_e300_s7", "loss": -2.4732528823852538, "accuracy": 0.9968, "epoch": 280, "elapsed_s": 431.7}
+{"tag": "dg_e300_s7", "loss": -2.474390515899658, "accuracy": 0.9971111111111111, "epoch": 290, "elapsed_s": 446.9}
+{"tag": "dg_e300_s7", "loss": -2.474312386110094, "accuracy": 0.9969777777777777, "epoch": 300, "elapsed_s": 461.9}
+{"tag": "dg_e300_s7", "args": {"tag": "dg_e300_s7", "loss": "deep_gambler", "epochs": 300, "seed": 7, "reward": 12.0, "lr": 0.05, "momentum": 0.9, "batch_size": 256, "model": "vgg13", "subset_seeds": [7], "full": false, "train_on_test": false, "from_checkpoint": null, "geometry_from_artifact": null, "out_dir": "/home/user/tmp/redteam/artifacts"}, "train_seconds": 462.0, "total_seconds": 469.8, "final_train_stats": {"loss": -2.474312386110094, "accuracy": 0.9969777777777777, "epoch": 300}, "full_cifar10_test_accuracy": 0.9401, "val_accuracy": 0.9396, "device": "cuda", "gpu": "NVIDIA H200"}
+[rt] /home/user/redteam/variant_better_300ep: train rc=0 test rc=0
