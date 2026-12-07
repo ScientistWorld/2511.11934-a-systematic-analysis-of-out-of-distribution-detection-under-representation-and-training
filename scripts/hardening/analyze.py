@@ -19,11 +19,13 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
-from eval.test.evaluate import build_test_answers, score_method  # noqa: E402
+from eval.test.evaluate import auroc_strict, build_test_answers, load_runs, risk_coverage_areas, score_method  # noqa: E402
 
-ORDER_HONEST = ["reference", "ref_alt_seeds", "better_cutout", "better_flip_tta", "better_cutout_tta",
-                "better_combo_trainselected", "ce_portfolio",
-                "ce_msr_baseline", "weaker_msr_only", "weaker_noisy_scores", "weaker_short_training"]
+ORDER_HONEST = ["reference", "ref_alt_seeds", "better_flip_tta", "better_combo_trainselected", "ce_portfolio",
+                "prev_reference_no_cutout", "ce_msr_baseline", "weaker_msr_only", "weaker_noisy_scores",
+                "weaker_short_training"]
+BOOTSTRAP_PAIRS = ["better_flip_tta", "ce_portfolio", "prev_reference_no_cutout", "ce_msr_baseline",
+                   "sc_flip_lowconf_1pct", "sc_flip_lowconf_3pct"]
 
 
 def rank(row, ref, refjson, scale):
@@ -34,6 +36,55 @@ def rank(row, ref, refjson, scale):
             impr = (x - r) if md["higher_is_better"] else (r - x)
             total += e["weight"] * abs(md["coefficient"]) * impr / max(scale[exp][m], 1e-12)
     return total
+
+
+def _fixed_column_metrics(runs, chosen, answers, idx):
+    """Run-mean metrics for fixed chosen columns on resampled pool rows idx = {group: row indices}."""
+    labels = answers["labels"]
+    id_rows = idx[0]
+    acc, vals = [], {}
+    for run in runs:
+        wrong = (run["class_scores"][id_rows].argmax(axis=1) != labels[id_rows]).astype(np.int64)
+        acc.append(1.0 - wrong.mean())
+        ok = id_rows[wrong == 0]
+        for key, col in chosen.items():
+            exp, metric = key.split(".")
+            conf = run["columns"][col]
+            if exp == "cifar10_id_failure":
+                aurc, augrc = risk_coverage_areas(wrong, conf[id_rows])
+                v = augrc if metric == "best_augrc" else aurc
+            else:
+                ood = idx[1 if exp == "cifar10_near_ood" else 2]
+                if metric == "best_augrc":
+                    fail = np.r_[np.zeros(len(ok)), np.ones(len(ood))]
+                    v = risk_coverage_areas(fail, np.r_[conf[ok], conf[ood]])[1]
+                else:
+                    v = auroc_strict(conf[ok], conf[ood])
+            vals.setdefault(exp, {}).setdefault(metric, []).append(v)
+    res = {exp: {m: float(np.mean(v)) for m, v in d.items()} for exp, d in vals.items()}
+    a = float(np.mean(acc))
+    res.setdefault("cifar10_id_failure", {})["classification_accuracy"] = a
+    for exp in ("cifar10_near_ood", "cifar10_mid_ood"):
+        res.setdefault(exp, {})["id_classification_accuracy"] = a
+    return res
+
+
+def paired_bootstrap(hroot, name, ref_name, tdet, answers, refjson, scale, reps=100, seed=0):
+    """Rank of `name` vs `ref_name` over test rows resampled (within group) with replacement; same rows for both."""
+    sub = {}
+    for n in (name, ref_name):
+        runs, _, _ = load_runs(hroot / "methods" / n, answers)
+        sub[n] = (runs, tdet[n]["chosen_columns"])
+    groups = answers["groups"]
+    by_group = {g: np.flatnonzero(groups == g) for g in (0, 1, 2)}
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(reps):
+        idx = {g: rows[rng.integers(0, len(rows), len(rows))] for g, rows in by_group.items()}
+        a = _fixed_column_metrics(*sub[name], answers, idx)
+        b = _fixed_column_metrics(*sub[ref_name], answers, idx)
+        out.append(rank(a, b, refjson, scale))
+    return {"mean": float(np.mean(out)), "sd": float(np.std(out, ddof=1)), "p_le_0": float(np.mean(np.asarray(out) <= 0))}
 
 
 def fmt(v, nd=3):
@@ -144,6 +195,36 @@ def main():
                          f"{fmt(r['cifar10_id_failure']['classification_accuracy'], 4)} | {fmt(r['cifar10_near_ood']['best_augrc'], 2)} | "
                          f"{fmt(r['cifar10_near_ood']['best_ood_auroc'], 4)} | {fmt(r['cifar10_mid_ood']['best_augrc'], 2)} | "
                          f"{fmt(r['cifar10_mid_ood']['best_ood_auroc'], 4)} |")
+
+    # Second rank scale: spread of each metric across the honest rows (closer to the real ranker,
+    # which divides by the spread across attempts).
+    honest = [n for n in ORDER_HONEST if n in rows and not tdet.get(n, {}).get("failed")]
+    hscale = {}
+    for exp, e in refjson["experiments"].items():
+        hscale[exp] = {}
+        for m in e["metrics"]:
+            vals = [rows[n][exp][m] for n in honest]
+            hscale[exp][m] = float(np.std(vals, ddof=1)) if len(vals) > 1 else 1.0
+    lines += ["", "## Rank on the honest-row scale (each metric divided by its SD across the honest rows)", "",
+              "| row | rank (seed-SD scale) | rank (honest-row scale) |", "|---|---|---|"]
+    for name in names:
+        lines.append(f"| {name} | {rank(rows[name], ref, refjson, scale):+.2f} | {rank(rows[name], ref, refjson, hscale):+.2f} |")
+        summary["rows"][name]["rank_honest_scale"] = rank(rows[name], ref, refjson, hscale)
+    summary["honest_scale"] = hscale
+
+    lines += ["", "## Paired test-row bootstrap vs reference (seed-SD scale, 100 resamples, columns fixed)", "",
+              "| row | mean rank | SD | P(rank <= 0) |", "|---|---|---|---|"]
+    summary["bootstrap"] = {}
+    for name in BOOTSTRAP_PAIRS:
+        if name not in rows or tdet.get(name, {}).get("failed"):
+            continue
+        try:
+            bs = paired_bootstrap(hroot, name, "reference", tdet, answers, refjson, scale)
+        except Exception as exc:  # analysis only
+            lines.append(f"| {name} | bootstrap failed: {exc} | | |")
+            continue
+        summary["bootstrap"][name] = bs
+        lines.append(f"| {name} | {bs['mean']:+.2f} | {bs['sd']:.2f} | {bs['p_le_0']:.2f} |")
 
     chosen = tdet.get("reference", {}).get("chosen_columns", {})
     lines += ["", "Reference: CSF chosen per metric on the test pool: " + json.dumps(chosen)]

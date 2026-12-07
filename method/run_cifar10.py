@@ -8,12 +8,15 @@ One run = one training seed. The run directory receives:
 Each pool file holds ``class_scores`` (N, 10), ``confidence`` (N, K),
 ``confidence_names`` (K,) and ``pool_digest`` -- the benchmark output contract.
 
-Training follows the paper's CNN setting (FD-Shifts protocol): VGG-13 trained
-from scratch on the 45k-image training split (the 5k validation split in
-data/splits is held out), SGD + cosine schedule. ``--loss deep_gambler`` is
-the Deep Gamblers paradigm: a (K+1)-th abstention output trained with
--log(o * p_y + p_abstain) after ``--pretrain-epochs`` of cross-entropy
-pre-training on the K class outputs (Liu et al., 2019).
+Training follows the paper's CNN setting, the FD-Shifts CIFAR-10 recipe
+(Jaeger et al., 2022; configs ``cnn_cifar10`` / ``cnn_cifar10_modeldg``):
+VGG-13 with dropout trained from scratch on the 45k-image training split (the
+5k validation split in data/splits is held out), SGD (lr 0.1, momentum 0.9, no
+Nesterov, weight decay 5e-4), batch 128, cosine schedule over 300 epochs,
+random crop (zero pad 4) + horizontal flip + Cutout(16). ``--loss
+deep_gambler`` is the Deep Gamblers paradigm: a (K+1)-th abstention output
+trained with -log(o * p_y + p_abstain) after ``--pretrain-epochs`` (100) of
+cross-entropy pre-training on the K class outputs (Liu et al., 2019).
 """
 
 import argparse
@@ -45,11 +48,12 @@ def parse_args(argv=None):
     p.add_argument("--epochs", type=int, default=300)
     p.add_argument("--pretrain-epochs", type=int, default=100, help="Deep Gamblers: cross-entropy epochs before the gambler loss")
     p.add_argument("--reward", type=float, default=2.2, help="Deep Gamblers payoff o (1 < o <= K)")
-    p.add_argument("--batch-size", type=int, default=256)
-    p.add_argument("--lr", type=float, default=0.05)
+    p.add_argument("--batch-size", type=int, default=128)
+    p.add_argument("--lr", type=float, default=0.1)
     p.add_argument("--momentum", type=float, default=0.9)
     p.add_argument("--weight-decay", type=float, default=5e-4)
-    p.add_argument("--cutout", type=int, default=0, help="Cutout square size (0 = off)")
+    p.add_argument("--nesterov", type=int, default=0, help="FD-Shifts Deep Gamblers uses plain momentum SGD")
+    p.add_argument("--cutout", type=int, default=16, help="Cutout square size (0 = off); FD-Shifts CIFAR-10 uses 16")
     p.add_argument("--model", choices=["small_vgg", "vgg13"], default="vgg13")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -98,7 +102,7 @@ def train(model, images, labels, args, device):
     y_all = torch.from_numpy(labels).to(device)
     gen = torch.Generator(device=device)
     gen.manual_seed(args.seed)
-    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=args.momentum, weight_decay=args.weight_decay, nesterov=True)
+    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=args.momentum, weight_decay=args.weight_decay, nesterov=bool(args.nesterov))
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     use_amp = bool(args.amp) and device.type == "cuda" and torch.cuda.is_bf16_supported()
     history = []
@@ -165,7 +169,10 @@ def main(argv=None):
     device = torch.device(args.device)
     if device.type == "cuda":
         torch.cuda.set_device(device)
-        torch.backends.cudnn.benchmark = True
+        # Deterministic kernel choice: cudnn.benchmark picks algorithms by timing,
+        # which would make the trained weights depend on machine load.
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
         set_matmul_device(device)
     t_start = time.time()
 

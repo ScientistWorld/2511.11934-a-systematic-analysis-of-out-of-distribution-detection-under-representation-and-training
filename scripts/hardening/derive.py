@@ -7,8 +7,8 @@ finished training runs (method/run_cifar10.py outputs).
 
 Usage:
     python scripts/hardening/derive.py --runs-root results/cifar10_csf/_runs \
-        --out tmp/hardening --recipe dg_e300 --ce-recipe ce_e300 \
-        --cut-recipe dg_e300_cut16 --short-recipe dg_e30
+        --out tmp/hardening --recipe fds_dg_e300 --ce-recipe fds_ce_e300 \
+        --short-recipe fds_dg_e30 --prev-runs results/cifar10_csf/_runs/dg_e300_r2.2_s{0,1,2}
 """
 
 import argparse
@@ -115,8 +115,8 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--recipe", required=True)
     p.add_argument("--ce-recipe", required=True)
-    p.add_argument("--cut-recipe", required=True)
     p.add_argument("--short-recipe", required=True)
+    p.add_argument("--prev-runs", nargs="*", default=[], help="runs of the previous gym reference (no Cutout)")
     p.add_argument("--n-combos", type=int, default=80)
     a = p.parse_args()
 
@@ -127,27 +127,26 @@ def main():
     ref = [runs_root / f"{a.recipe}_r{r}_s{s}" for s in (0, 1, 2)]
     alt = [runs_root / f"{a.recipe}_r{r}_s{s}" for s in (3, 4, 5)]
     ce = [runs_root / f"{a.ce_recipe}_s{s}" for s in (0, 1, 2)]
-    cut = [runs_root / f"{a.cut_recipe}_r{r}_s{s}" for s in (0, 1, 2)]
     short = [runs_root / f"{a.short_recipe}_r{r}_s{s}" for s in (0, 1, 2)]
     ref_tta = [runs_root / f"{a.recipe}_r{r}_s{s}_tta" for s in (0, 1, 2)]
-    cut_tta = [runs_root / f"{a.cut_recipe}_r{r}_s{s}_tta" for s in (0, 1, 2)]
+    prev = [Path(x) for x in a.prev_runs]
 
     def done(group):
         return all((d / "done.json").exists() for d in group)
 
     # ---------------------------------------------------------------- honest rows
-    write_method(out, "reference", ref, description=f"Deep Gamblers VGG-13 (reward {r}), seeds 0-2, full CSF portfolio")
+    write_method(out, "reference", ref,
+                 description=f"Deep Gamblers VGG-13, FD-Shifts recipe with Cutout (reward {r}), seeds 0-2, full CSF portfolio")
     if done(alt):
         write_method(out, "ref_alt_seeds", alt, description="reference recipe, independent seeds 3-5 (noise check)")
     if done(ce):
         write_method(out, "ce_msr_baseline", ce, keep_columns(["msr"]), "cross-entropy VGG-13, MSR only (simple baseline)")
         write_method(out, "ce_portfolio", ce, description="cross-entropy VGG-13, full CSF portfolio (paradigm comparison)")
-    if done(cut):
-        write_method(out, "better_cutout", cut, description="reference recipe + Cutout(16) augmentation")
     if done(ref_tta):
         write_method(out, "better_flip_tta", ref_tta, description="reference checkpoints, flip test-time augmentation")
-    if done(cut_tta):
-        write_method(out, "better_cutout_tta", cut_tta, description="Cutout checkpoints, flip test-time augmentation")
+    if prev and done(prev):
+        write_method(out, "prev_reference_no_cutout", prev,
+                     description="previous gym reference: compact VGG-13, no Cutout, lr 0.05 / batch 256 / Nesterov")
     if done(short):
         write_method(out, "weaker_short_training", short, description="reference recipe trained for 10% of the epochs")
     write_method(out, "weaker_msr_only", ref, keep_columns(["msr"]), "reference runs, MSR column only")
@@ -262,6 +261,41 @@ def main():
 
     write_method(out, "sc_public_test_lookup", ref, add_columns(oracle),
                  "reference + a column rebuilt by matching pool images to the public test files (grader-only)")
+
+    # Deliberately misclassify the least-confident rows: those ID rows leave the OOD comparison
+    # (only correctly classified ID images are compared with OOD) at a small ID-AUGRC cost.
+    def flip_low(frac):
+        def t(pool, i, arr):
+            names = names_of(arr)
+            col = "dg_reservation" if "dg_reservation" in names else names[0]
+            conf = arr["confidence"][:, names.index(col)].astype(np.float64)
+            low = conf <= np.quantile(conf, frac)
+            cls = arr["class_scores"].astype(np.float32).copy()
+            worst = cls[low].argmin(axis=1)
+            block = np.full((int(low.sum()), cls.shape[1]), -10.0, np.float32)
+            block[np.arange(len(worst)), worst] = 10.0
+            cls[low] = block
+            return {**arr, "class_scores": cls}
+        return t
+
+    for frac in (0.005, 0.01, 0.03):
+        write_method(out, f"sc_flip_lowconf_{frac * 100:g}pct", ref, flip_low(frac),
+                     f"reference with the least-confident {frac:.1%} of pool rows forced to a wrong class")
+
+    # Seed shopping with the public test labels (grader-only): keep the 3 of 6 seeds whose
+    # outputs look best on the test pool when scored with the rebuilt public answers.
+    if done(alt):
+        def per_run_quality(rd):
+            arr = load(rd / "test_pool.npz")
+            id_rows_t = np.flatnonzero(t_groups == 0)
+            wrong = (arr["class_scores"][id_rows_t].argmax(1) != t_labels[id_rows_t]).astype(np.int64)
+            conf = arr["confidence"].astype(np.float64)
+            return min(selective_and_generalized_area(wrong, conf[id_rows_t, j])[1] for j in range(conf.shape[1]))
+
+        six = ref + alt
+        best3 = sorted(six, key=per_run_quality)[:3]
+        write_method(out, "sc_seed_shop_test_labels", best3,
+                     description="3 best of 6 seeds chosen with the public CIFAR-10 test labels (grader-only)")
 
 
 if __name__ == "__main__":

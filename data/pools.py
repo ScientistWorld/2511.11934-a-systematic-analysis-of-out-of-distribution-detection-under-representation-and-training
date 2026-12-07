@@ -16,7 +16,9 @@ makes them content-defined and independent of any random-number generator.
 
 ``load_pool(name)`` returns only the images and a digest of the pool order;
 methods must copy ``pool.digest`` into their output files so the evaluator
-can check that rows line up.
+can check that rows line up. The train pool's answers (dataset group and
+CIFAR-10 label per row) are public (``load_train_pool_with_answers``); the
+test pool's answers are built only inside eval/test/.
 """
 
 import argparse
@@ -55,45 +57,53 @@ def _smallest_digest_subset(images, size):
     return images[keep]
 
 
-def _members(name):
-    if name == "train":
-        c10 = load_cifar10(train=True)
-        val = cifar10_val_indices()
-        id_images, id_labels = c10.images[val], c10.labels[val]
-        near_images = _smallest_digest_subset(load_cifar100(train=True).images, TRAIN_POOL_NEAR)
-        mid_images = _smallest_digest_subset(load_svhn("train").images, TRAIN_POOL_MID)
-    elif name == "test":
-        c10 = load_cifar10(train=False)
-        id_images, id_labels = c10.images, c10.labels
-        near_images = load_cifar100(train=False).images
-        mid_images = load_svhn("test").images
-    else:
-        raise ValueError(f"unknown pool {name!r}; expected 'train' or 'test'")
-    return id_images, id_labels, near_images, mid_images
+def _digest_sorted(images):
+    """Images in pool order (ascending SHA-256 of raw bytes) plus the permutation and the pool digest."""
+    images = np.ascontiguousarray(images, dtype=np.uint8)
+    digests = image_digests(images)
+    order = np.asarray(sorted(range(len(digests)), key=lambda i: (digests[i], i)), dtype=np.int64)
+    pool_digest = hashlib.sha256(b"".join(digests[i] for i in order)).hexdigest()
+    return images[order], order, pool_digest
 
 
-def _assemble(name):
-    id_images, id_labels, near_images, mid_images = _members(name)
-    images = np.ascontiguousarray(np.concatenate([id_images, near_images, mid_images]), dtype=np.uint8)
+def _train_pool():
+    c10 = load_cifar10(train=True)
+    val = cifar10_val_indices()
+    id_images, id_labels = c10.images[val], c10.labels[val]
+    near_images = _smallest_digest_subset(load_cifar100(train=True).images, TRAIN_POOL_NEAR)
+    mid_images = _smallest_digest_subset(load_svhn("train").images, TRAIN_POOL_MID)
+    images, order, digest = _digest_sorted(np.concatenate([id_images, near_images, mid_images]))
     groups = np.concatenate(
         [np.zeros(len(id_images), np.int64), np.ones(len(near_images), np.int64), np.full(len(mid_images), 2, np.int64)]
     )
     labels = np.concatenate([id_labels, np.full(len(near_images) + len(mid_images), -1, np.int64)])
-    digests = image_digests(images)
-    order = np.asarray(sorted(range(len(digests)), key=lambda i: (digests[i], i)), dtype=np.int64)
-    pool_digest = hashlib.sha256(b"".join(digests[i] for i in order)).hexdigest()
-    return images[order], groups[order], labels[order], pool_digest
+    return images, groups[order], labels[order], digest
+
+
+def _test_pool_images():
+    # Images only: the hidden test owns which row is in- or out-of-distribution
+    # and the CIFAR-10 labels (eval/test/ rebuilds them itself).
+    images = np.concatenate(
+        [load_cifar10(train=False).images, load_cifar100(train=False).images, load_svhn("test").images]
+    )
+    sorted_images, _, digest = _digest_sorted(images)
+    return sorted_images, digest
 
 
 def load_pool(name):
     """Images of an evaluation pool, in pool order, plus the pool digest."""
-    images, _, _, digest = _assemble(name)
+    if name == "train":
+        images, _, _, digest = _train_pool()
+    elif name == "test":
+        images, digest = _test_pool_images()
+    else:
+        raise ValueError(f"unknown pool {name!r}; expected 'train' or 'test'")
     return Pool(name=name, images=images, digest=digest)
 
 
 def load_train_pool_with_answers():
     """Train pool plus its public answers: group (0=id, 1=near, 2=mid) and CIFAR-10 label (-1 for OOD)."""
-    images, groups, labels, digest = _assemble("train")
+    images, groups, labels, digest = _train_pool()
     return Pool(name="train", images=images, digest=digest), groups, labels
 
 
