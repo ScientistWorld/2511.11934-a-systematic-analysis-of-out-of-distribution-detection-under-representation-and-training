@@ -7,7 +7,7 @@
 
 ## Short Summary
 
-The paper studies how to rank classifier predictions by reliability under in-distribution errors and OOD image shifts. It evaluates many confidence scoring functions across CNN and ViT backbones, several training paradigms, and CIFAR/TinyImageNet-scale datasets grouped into near, mid, and far OOD regimes using CLIP distances. Its main evaluation uses AURC and AUGRC, plus rank-based statistical tests and top-clique summaries. A compact reproduction can focus on CIFAR-10 ID failure detection, CIFAR-10 near- and mid-OOD detection, and an ablation of projection filtering.
+The paper studies how to rank classifier predictions by reliability under in-distribution errors and OOD image shifts. It evaluates many confidence scoring functions across CNN and ViT backbones, several training paradigms, and CIFAR/TinyImageNet-scale datasets grouped into near, mid, and far OOD regimes using CLIP distances. Its main evaluation uses AURC and AUGRC, plus rank-based statistical tests and top-clique summaries. This gym reproduces the CIFAR-10 / VGG-13 setting: ID failure detection, near-OOD (CIFAR-100) and mid-OOD (SVHN) detection on the complete test sets, with a Deep Gamblers VGG-13 and the paper's portfolio of confidence scores (including projection-filtered variants), averaged over three training seeds.
 
 ## Key Results
 

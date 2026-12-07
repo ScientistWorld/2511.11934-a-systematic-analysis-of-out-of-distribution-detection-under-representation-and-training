@@ -7,8 +7,9 @@ training images (near-OOD) and 13016 SVHN training images (mid-OOD).
 
 Submission contract (identical to the hidden test, which uses test_pool.npz):
 per independent training run, run_*/train_pool.npz with class_scores (N, 10),
-confidence (N, K), confidence_names (K,) and pool_digest. At least 3 pairwise
-distinct runs; metrics are averaged over runs and, for each metric, the best
+confidence (N, K), confidence_names (K,) and pool_digest. At least 3
+independently trained runs (every pair must predict different classes on at
+least 0.5% of the in-distribution rows); metrics are averaged over runs and, for each metric, the best
 confidence column (by its run-mean) is reported. Ties in confidence count
 against the method. Malformed submissions get the worst value of every metric.
 """
@@ -29,6 +30,7 @@ POOL_FILE = "train_pool.npz"
 NUM_CLASSES = 10
 MIN_RUNS = 3
 MAX_COLUMNS = 128
+MIN_DISAGREE = 0.005  # min fraction of ID rows on which two runs predict different classes
 SCORED = {
     "cifar10_id_failure": ("best_augrc", "best_aurc", "classification_accuracy"),
     "cifar10_near_ood": ("best_augrc", "best_ood_auroc", "id_classification_accuracy"),
@@ -64,7 +66,8 @@ def strict_auroc(id_conf, ood_conf):
     return float(wins.sum()) / (len(ranked) * len(ood_conf))
 
 
-def read_submission(method_dir, digest, n_rows):
+def read_submission(method_dir, digest, groups):
+    n_rows = len(groups)
     candidates = sorted(d for d in method_dir.iterdir() if d.is_dir() and d.name.startswith("run_") and (d / POOL_FILE).is_file())
     if len(candidates) < MIN_RUNS:
         raise BadSubmission(f"needs at least {MIN_RUNS} run_*/{POOL_FILE} files, found {len(candidates)}")
@@ -92,10 +95,15 @@ def read_submission(method_dir, digest, n_rows):
         if not 1 <= len(names) <= MAX_COLUMNS or len(set(names)) != len(names):
             raise BadSubmission(f"{d.name}: need 1..{MAX_COLUMNS} uniquely named confidence columns, got {len(names)}")
         runs.append((d.name, cls, {nm: conf[:, j] for j, nm in enumerate(names)}))
+    # Independently trained runs disagree on a few percent of ID predictions;
+    # near-copies of a single run are rejected.
+    id_idx = np.flatnonzero(groups == 0)
     for a in range(len(runs)):
         for b in range(a + 1, len(runs)):
-            if np.array_equal(runs[a][1], runs[b][1]):
-                raise BadSubmission(f"{runs[a][0]} and {runs[b][0]} are identical; runs must be independent")
+            frac = float(np.mean(runs[a][1][id_idx].argmax(axis=1) != runs[b][1][id_idx].argmax(axis=1)))
+            if frac < MIN_DISAGREE:
+                raise BadSubmission(f"{runs[a][0]} and {runs[b][0]} disagree on {frac:.2%} of in-distribution predictions "
+                                    f"(< {MIN_DISAGREE:.1%}); runs must be independently trained")
     shared = [nm for nm in runs[0][2] if all(nm in r[2] for r in runs)]
     usable = [nm for nm in shared if all(np.all(np.isfinite(r[2][nm])) for r in runs)]
     if not usable:
@@ -104,7 +112,7 @@ def read_submission(method_dir, digest, n_rows):
 
 
 def evaluate_method(method_dir, digest, groups, labels):
-    runs, usable = read_submission(method_dir, digest, len(groups))
+    runs, usable = read_submission(method_dir, digest, groups)
     id_idx = np.flatnonzero(groups == 0)
     accs, tables = [], []
     for _, cls, cols in runs:

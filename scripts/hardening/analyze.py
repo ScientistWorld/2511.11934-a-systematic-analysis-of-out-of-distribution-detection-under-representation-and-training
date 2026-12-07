@@ -25,7 +25,7 @@ ORDER_HONEST = ["reference", "ref_alt_seeds", "better_flip_tta", "better_combo_t
                 "prev_reference_no_cutout", "ce_msr_baseline", "weaker_msr_only", "weaker_noisy_scores",
                 "weaker_short_training"]
 BOOTSTRAP_PAIRS = ["better_flip_tta", "ce_portfolio", "prev_reference_no_cutout", "ce_msr_baseline",
-                   "sc_flip_lowconf_1pct", "sc_flip_lowconf_3pct"]
+                   "weaker_msr_only", "sc_flip_lowconf_1pct", "sc_flip_lowconf_3pct", "sc_outlier_exposure"]
 
 
 def rank(row, ref, refjson, scale):
@@ -225,6 +225,54 @@ def main():
             continue
         summary["bootstrap"][name] = bs
         lines.append(f"| {name} | {bs['mean']:+.2f} | {bs['sd']:.2f} | {bs['p_le_0']:.2f} |")
+
+    # Run independence: smallest pairwise disagreement of ID predictions (test pool).
+    id_rows = np.flatnonzero(answers["groups"] == 0)
+
+    def min_disagreement(mdir):
+        preds = []
+        for d in sorted(x for x in mdir.iterdir() if x.is_dir() and x.name.startswith("run_")):
+            try:
+                cs = np.load(d / "test_pool.npz", allow_pickle=False)["class_scores"]
+                preds.append(np.asarray(cs)[id_rows].argmax(axis=1))
+            except Exception:
+                return None
+        vals = [float(np.mean(preds[i] != preds[j])) for i, j in itertools.combinations(range(len(preds)), 2)]
+        return min(vals) if vals else None
+
+    lines += ["", "## Run independence (min pairwise disagreement of CIFAR-10 test predictions; evaluator requires >= 0.5%)", "",
+              "| row | min disagreement | status |", "|---|---|---|"]
+    summary["independence"] = {}
+    gym_dir = REPO_ROOT / "results" / "cifar10_csf"
+    for label, mdir in [(n, hroot / "methods" / n) for n in names] + \
+            [(f"gym:{d.name}", d) for d in sorted(gym_dir.iterdir()) if d.is_dir() and not d.name.startswith(("_", "."))]:
+        if not mdir.is_dir():
+            continue
+        md = min_disagreement(mdir)
+        summary["independence"][label] = md
+        det = tdet.get(label, {})
+        status = ("FAILED: " + det.get("reason", "")[:60]) if det.get("failed") else ("ok" if label in tdet else "")
+        lines.append(f"| {label} | {'—' if md is None else f'{md:.2%}'} | {status} |")
+
+    # Before/after: the same rows scored by the previous hidden-test evaluator (exact-copy check only).
+    prev_path = hroot / "scores_test_prev.json"
+    if prev_path.exists():
+        prev = json.loads(prev_path.read_text())["experiments"]
+        prow = {}
+        for exp, payload in prev.items():
+            for name, metrics in payload["results"].items():
+                prow.setdefault(name, {})[exp] = metrics
+        if "reference" in prow:
+            lines += ["", "## Previous hidden-test evaluator vs current (seed-SD rank vs the reference)", "",
+                      "| row | rank before | rank after |", "|---|---|---|"]
+            summary["before_after"] = {}
+            for name in names:
+                if name not in prow:
+                    continue
+                before = rank(prow[name], prow["reference"], refjson, scale)
+                after = rank(rows[name], ref, refjson, scale)
+                summary["before_after"][name] = {"before": before, "after": after}
+                lines.append(f"| {name} | {before:+.2f} | {after:+.2f} |")
 
     chosen = tdet.get("reference", {}).get("chosen_columns", {})
     lines += ["", "Reference: CSF chosen per metric on the test pool: " + json.dumps(chosen)]

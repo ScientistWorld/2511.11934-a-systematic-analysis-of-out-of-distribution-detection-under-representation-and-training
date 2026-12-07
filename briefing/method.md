@@ -23,3 +23,11 @@ Main reported findings include:
 - For fine-tuned ViTs, GradNorm and KPCA reconstruction error remain consistently competitive across near, mid, and far OOD regimes.
 - Monte-Carlo Dropout has a class-count-dependent tradeoff: it is less helpful on simple low-class-count settings such as CIFAR-10 but becomes more useful as the label space grows.
 - PCA projection filtering can improve selected detectors by removing representation directions that do not support class-consistent structure, with the useful projection depending on backbone and shift regime.
+
+## Reproduction in This Gym (the reference, `cnn_csf_reproduction`)
+
+- **Backbone and paradigm:** VGG-13 (with dropout) trained from scratch on the 45k CIFAR-10 training split with the Deep Gamblers paradigm (an 11th abstention output, loss −log(o·p_y + p_abstain) after 100 epochs of cross-entropy pre-training), FD-Shifts CIFAR-10 recipe: SGD lr 0.1, momentum 0.9, weight decay 5e-4, batch 128, cosine schedule over 300 epochs, random crop + flip + Cutout(16). The reward o is selected on the validation split by ID AUGRC from {2.2, 3, 6, 10} (selected: 10). Three seeds (0, 1, 2).
+- **Confidence scoring functions** (`method/csf_scores.py`), all fitted on training features with temperature scaling tuned on validation: MSR, MLS, Energy, GEN, predictive entropy, PCE, Rényi and guessing entropy, GradNorm, CTM, CTMmean, Mahalanobis, fDBD, NNGuide, PCA reconstruction error, ViM and its residual, NeCo, and the Deep Gamblers reservation/margin scores; plus the logit/feature scores recomputed after global and class-predicted PCA projection filtering (Sec. 3.2).
+- **Selection:** the evaluator reports the best submitted score per metric by its 3-run mean, as the paper's Table 2 reports the best score per setting. On the hidden test the reference's winners follow the paper's pattern: a probabilistic score (PCE) for ID failures, GEN for near-OOD, and projection-filtered NNGuide for mid-OOD.
+- **Not reproduced:** ConfidNet and DeVries paradigms, Monte-Carlo Dropout, the ViT backbone, the other ID datasets, TinyImageNet / iSUN / LSUN / far-OOD sets, and the Friedman/Conover/clique statistics.
+- **Baseline (`vgg13_ce_baseline`):** the same VGG-13 and recipe trained with plain cross-entropy, scored with MSR only.

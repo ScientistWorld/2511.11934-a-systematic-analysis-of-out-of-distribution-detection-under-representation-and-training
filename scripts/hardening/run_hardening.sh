@@ -58,10 +58,15 @@ fi
 python scripts/hardening/derive.py --runs-root "$RUNS" --out "$HROOT" --recipe "$REC" --ce-recipe "$CE_REC" \
   --short-recipe "$SHORT_REC" --prev-runs "${PREV[@]}"
 echo "[hardening] derive rc=$?"
-python scripts/hardening/oe_audit.py --out "$HROOT" \
-  --runs "$RUNS/${REC}_r${REWARD}_s0" "$RUNS/${REC}_r${REWARD}_s1" "$RUNS/${REC}_r${REWARD}_s2" \
-  > "$HROOT/logs/oe_audit.log" 2>&1
-echo "[hardening] oe_audit rc=$?"; tail -n 5 "$HROOT/logs/oe_audit.log"
+# Outlier-exposure audit row (needs model inference; reused when already built for these runs).
+if [[ -f "$HROOT/methods/sc_outlier_exposure/run_2/test_pool.npz" && "${REDO_OE:-0}" != "1" ]]; then
+  echo "[hardening] oe_audit: reusing $HROOT/methods/sc_outlier_exposure"
+else
+  python scripts/hardening/oe_audit.py --out "$HROOT" \
+    --runs "$RUNS/${REC}_r${REWARD}_s0" "$RUNS/${REC}_r${REWARD}_s1" "$RUNS/${REC}_r${REWARD}_s2" \
+    > "$HROOT/logs/oe_audit.log" 2>&1
+  echo "[hardening] oe_audit rc=$?"; tail -n 5 "$HROOT/logs/oe_audit.log"
+fi
 
 echo "[hardening] $(date +%T) evaluating audit rows"
 python -m eval.train.evaluate --methods-dir "$HROOT/methods" --output "$HROOT/scores_train_all.json" \
@@ -70,6 +75,11 @@ grep '^\[train\]' "$HROOT/logs/eval_train_all.log"
 python -m eval.test.evaluate --methods-dir "$HROOT/methods" --output "$HROOT/scores_test_all.json" \
   --details "$HROOT/details_test_all.json" > "$HROOT/logs/eval_test_all.log" 2>&1
 grep '^\[test\]' "$HROOT/logs/eval_test_all.log"
+# Same rows through the previous hidden-test evaluator (before this iteration's run-independence check).
+DATA_ROOT="$REPO_ROOT/data/downloads" python scripts/hardening/prev_eval/evaluate_test_prev.py \
+  --methods-dir "$HROOT/methods" --output "$HROOT/scores_test_prev.json" \
+  --details "$HROOT/details_test_prev.json" > "$HROOT/logs/eval_test_prev.log" 2>&1
+echo "[hardening] previous evaluator rc=$?"; grep '^\[test\]' "$HROOT/logs/eval_test_prev.log"
 
 # ---- forged scores + broken submission, through the real script in a sandbox copy
 SB="$HROOT/sandbox"

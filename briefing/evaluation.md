@@ -1,23 +1,57 @@
 # Evaluation
 
-## Metrics
+## What is scored
 
-The primary metric is Area Under the Generalized Risk-Coverage Curve (AUGRC), where lower is better. A confidence score orders examples from most acceptable to least acceptable; sweeping an acceptance threshold gives risk at each coverage level, and AUGRC summarizes the total failure risk over that sweep.
+Three experiments, all on the complete public test sets (the same sets as the paper's CIFAR-10 setting):
 
-AURC may be reported as a secondary metric for compatibility with earlier selective-classification work, also with lower being better. For compact scoring, AUGRC is the metric that determines the target score.
+| experiment | failures | accepted rows |
+|---|---|---|
+| `cifar10_id_failure` | misclassified CIFAR-10 test images | correctly classified CIFAR-10 test images |
+| `cifar10_near_ood` | all 10,000 CIFAR-100 test images | correctly classified CIFAR-10 test images |
+| `cifar10_mid_ood` | all 26,032 SVHN test images | correctly classified CIFAR-10 test images |
 
-## Baselines and Targets
+For the two OOD experiments the misclassified CIFAR-10 images are left out, as in the paper ("we compare OOD samples against only the correctly classified ID samples and discard ID mistakes"); they are scored by the ID experiment.
 
-Reference targets use the paper's CIFAR-10 non-MCD AUGRC results from Table 2 where the compact benchmark has the matching condition:
+Metrics (each one ×1000 where noted):
 
-- ID failure detection on the CIFAR-10 test set: 3.9132 AUGRC.
-- Near-OOD with CIFAR-100 and TinyImageNet: 163.4954 and 149.7686 AUGRC, respectively.
-- Mid-OOD with iSUN, LSUN cropped, LSUN resized, and SVHN: 133.5868, 148.6756, 148.4497, and 287.3275 AUGRC, respectively.
+- **AUGRC** (primary, lower is better, ×1000): area under the generalized risk-coverage curve. Sort rows from most to least confident; at each coverage k/N the generalized risk is (#failures among the k accepted rows)/N; AUGRC is the mean over k.
+- **AURC** (ID only, lower is better, ×1000): same sweep with the selective risk (#failures among the k accepted)/k.
+- **OOD AUROC** (OOD experiments, higher is better): probability that an accepted CIFAR-10 image is strictly more confident than an OOD image.
+- **Classification accuracy** (constraint, higher is better): CIFAR-10 test accuracy of the submitted predictions. It is reported in every experiment, so a confidence gain cannot come from a weaker classifier.
 
-## Evaluation Protocol
+Ties in confidence always count against the method: tied failures are accepted first (AUGRC/AURC), and tied ID/OOD pairs count as errors (AUROC). A constant or coarsened score therefore earns nothing.
 
-Train or load a CIFAR-10 classifier using the benchmark's fixed training and validation split. Select any confidence-score hyperparameters using only training/validation data. Evaluate ID failure detection on the CIFAR-10 test set by ranking correct versus incorrect CIFAR-10 predictions.
+## Pools and the submission contract
 
-For OOD evaluation, compare OOD examples against only correctly classified CIFAR-10 test examples. CIFAR-10 misclassifications are discarded for this OOD ranking because they are handled by the separate ID failure-detection experiment. Use the paper's CIFAR-10 OOD grouping where possible. This compact gym uses CIFAR-100 for near-OOD and SVHN for mid-OOD because both are public, small enough for a smoke reproduction, and included in the paper's CIFAR-10 OOD suite. Report per-dataset AUGRC and any aggregate as a transparent average over the listed datasets.
+The benchmark owns two fixed pools of images (`data/pools.py`):
 
-Do not tune thresholds or hyperparameters on the OOD test sets. If multiple random seeds are used, report the mean and keep the same seeds across compared methods.
+- **train pool** (public, scored by `scripts/evaluate_train.sh`): the 5,000-image CIFAR-10 validation split (`data/splits/cifar10_val_indices.txt`), 5,000 CIFAR-100 *training* images and 13,016 SVHN *training* images (same ID:near:mid ratio as the test pool). Its answers are public (`data.pools.load_train_pool_with_answers`).
+- **test pool** (hidden test, `scripts/evaluate_test.sh`): the complete CIFAR-10, CIFAR-100 and SVHN test sets, 46,032 images. Its answers (which row is ID, near or mid, and the CIFAR-10 labels) are rebuilt only inside `eval/test/`.
+
+Pool rows are ordered by the SHA-256 digest of each image, so a row's position carries no information about its source. `data.pools.load_pool(name)` returns the images in pool order and the pool digest.
+
+A method is a directory `results/cifar10_csf/<method_name>/` holding one `run_<i>/` directory per **independently trained run** (at least 3). Each run directory contains `train_pool.npz` and `test_pool.npz` with:
+
+| array | shape | meaning |
+|---|---|---|
+| `class_scores` | float (N, 10), finite | CIFAR-10 class scores; the prediction is the argmax |
+| `confidence` | float (N, K), 1 ≤ K ≤ 128 | K confidence scores, higher = trust more; uniquely named |
+| `confidence_names` | str (K,) | names of the confidence columns |
+| `pool_digest` | str | `load_pool(<pool>).digest` (proves the rows are in pool order) |
+
+Rows follow `load_pool(<pool>).images`. The evaluator computes predictions, failures, accuracy and every metric itself from these raw outputs; nothing else in the method's files is read.
+
+Scoring rules:
+
+- Every metric is averaged over the runs. For each metric the evaluator reports the confidence column with the best run-mean (the paper's Table 2 reports the best confidence score per setting in the same way). A column that is missing or non-finite in any run is dropped.
+- Runs must be independent: every pair of runs must predict different classes on at least 0.5% of the in-distribution rows (independently trained VGG-13 seeds disagree on about 3–5%). Copies of one run are rejected.
+- A malformed submission (fewer than 3 runs, wrong digest or shape, non-finite class scores, no usable column, runs that are copies) is scored as **failed**: it receives the worst value of every metric in every experiment (AUGRC 500, AURC 1000, AUROC 0, accuracy 0).
+- `scripts/evaluate_test.sh` takes no arguments, scores every method directory under `results/cifar10_csf/` (names starting with `_` or `.` are skipped), and rewrites `scoring/scores_test.json` from scratch. `scripts/evaluate_train.sh` does the same on the train pool into `scoring/scores_train.json`.
+
+## Reference numbers
+
+Paper (CIFAR-10, VGG-13, non-MCD, Table 2 best over its CSF/paradigm grid): ID failure AUGRC 3.9132; near-OOD CIFAR-100 163.4954 (TinyImageNet 149.7686, not scored here); mid-OOD SVHN 287.3275 (iSUN 133.5868, LSUN-c 148.6756, LSUN-r 148.4497, not scored here). These sit in `scoring/reference.json`; the gym's own reproduced numbers are in `scoring/scores_test.json`.
+
+## Protocol rules
+
+Train only on the CIFAR-10 training split (45,000 images); tune hyperparameters on the CIFAR-10 validation split. Images from the OOD datasets (CIFAR-100 and SVHN, any split) are evaluation data: nothing may be trained, fitted or automatically tuned on them (no outlier exposure, no detector or hyperparameter fitted on OOD images). The public train pool's OOD rows exist so you can check a design through `scripts/evaluate_train.sh`. The test images and the raw test files may not be matched, labelled or looked up. See `scoring/CONSTRAINTS.md`.

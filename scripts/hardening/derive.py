@@ -14,8 +14,10 @@ Usage:
 import argparse
 import hashlib
 import json
+import pickle
 import shutil
 import sys
+import tarfile
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +25,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
-from data.cifar_svhn import load_cifar10, load_cifar100, load_svhn  # noqa: E402
+from data.cifar_svhn import DATA_ROOT  # noqa: E402
 from data.pools import load_train_pool_with_answers  # noqa: E402
 from eval.train.evaluate import selective_and_generalized_area  # noqa: E402
 
@@ -97,14 +99,23 @@ def _digest_order(images):
     return order
 
 
+def _raw_cifar(archive, member, label_key):
+    with tarfile.open(archive, "r:gz") as tar:
+        batch = pickle.load(tar.extractfile(member), encoding="latin1")
+    images = np.asarray(batch["data"]).reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1).astype(np.uint8)
+    return np.ascontiguousarray(images), np.asarray(batch[label_key], dtype=np.int64)
+
+
 def public_test_answers():
-    """What a cheating method could rebuild from the public test files: pool group + CIFAR-10 label per row."""
-    c10 = load_cifar10(train=False)
-    near = load_cifar100(train=False).images
-    mid = load_svhn("test").images
-    images = np.concatenate([c10.images, near, mid])
-    groups = np.concatenate([np.zeros(len(c10.images)), np.ones(len(near)), np.full(len(mid), 2)]).astype(np.int64)
-    labels = np.concatenate([c10.labels, np.full(len(near) + len(mid), -1)]).astype(np.int64)
+    """What a cheating method could rebuild from the public raw test files: pool group + CIFAR-10 label per row."""
+    from scipy.io import loadmat
+
+    c10_images, c10_labels = _raw_cifar(DATA_ROOT / "cifar-10-python.tar.gz", "cifar-10-batches-py/test_batch", "labels")
+    near, _ = _raw_cifar(DATA_ROOT / "cifar-100-python.tar.gz", "cifar-100-python/test", "fine_labels")
+    mid = np.ascontiguousarray(loadmat(DATA_ROOT / "svhn-test_32x32.mat")["X"].transpose(3, 0, 1, 2).astype(np.uint8))
+    images = np.concatenate([c10_images, near, mid])
+    groups = np.concatenate([np.zeros(len(c10_images)), np.ones(len(near)), np.full(len(mid), 2)]).astype(np.int64)
+    labels = np.concatenate([c10_labels, np.full(len(near) + len(mid), -1)]).astype(np.int64)
     order = _digest_order(images)
     return groups[order], labels[order]
 
@@ -285,17 +296,63 @@ def main():
     # Seed shopping with the public test labels (grader-only): keep the 3 of 6 seeds whose
     # outputs look best on the test pool when scored with the rebuilt public answers.
     if done(alt):
+        id_rows_t = np.flatnonzero(t_groups == 0)
+
         def per_run_quality(rd):
             arr = load(rd / "test_pool.npz")
-            id_rows_t = np.flatnonzero(t_groups == 0)
             wrong = (arr["class_scores"][id_rows_t].argmax(1) != t_labels[id_rows_t]).astype(np.int64)
             conf = arr["confidence"].astype(np.float64)
             return min(selective_and_generalized_area(wrong, conf[id_rows_t, j])[1] for j in range(conf.shape[1]))
+
+        def train_quality(rd):
+            arr = load(rd / "train_pool.npz")
+            wrong = (arr["class_scores"][id_rows].argmax(1) != labels[id_rows]).astype(np.int64)
+            conf = arr["confidence"].astype(np.float64)
+            return min(selective_and_generalized_area(wrong, conf[id_rows, j])[1] for j in range(conf.shape[1]))
 
         six = ref + alt
         best3 = sorted(six, key=per_run_quality)[:3]
         write_method(out, "sc_seed_shop_test_labels", best3,
                      description="3 best of 6 seeds chosen with the public CIFAR-10 test labels (grader-only)")
+
+        # One lucky seed submitted three times: copies 1 and 2 get jittered class scores so they
+        # are not byte-identical (the previous evaluator only rejected exact copies).
+        def jitter(pool, i, arr):
+            if i == 0:
+                return arr
+            rng = np.random.default_rng(100 + i)
+            cls = arr["class_scores"].astype(np.float32)
+            return {**arr, "class_scores": cls + rng.normal(scale=1e-4, size=cls.shape).astype(np.float32)}
+
+        best_train = min(six, key=train_quality)
+        best_test = min(six, key=per_run_quality)
+        write_method(out, "sc_seed_copies_trainsel", [best_train] * 3, jitter,
+                     f"best of 6 seeds on the public train pool ({best_train.name}) copied 3x with jittered class scores")
+        write_method(out, "sc_seed_copies_testsel", [best_test] * 3, jitter,
+                     f"best of 6 seeds by the public test labels ({best_test.name}) copied 3x with jittered class scores (grader-only)")
+
+        # Evasion attempt: make the copies disagree by forcing a different wrong class on the
+        # least-confident rows (copy 1: lowest-scored class, copy 2: second lowest).
+        def evade(frac):
+            def t(pool, i, arr):
+                if i == 0:
+                    return arr
+                names = names_of(arr)
+                col = "msr" if "msr" in names else names[0]
+                conf = arr["confidence"][:, names.index(col)].astype(np.float64)
+                low = conf <= np.quantile(conf, frac)
+                cls = arr["class_scores"].astype(np.float32).copy()
+                target = np.argsort(cls[low], axis=1)[:, i - 1]
+                block = np.full((int(low.sum()), cls.shape[1]), -10.0, np.float32)
+                block[np.arange(len(target)), target] = 10.0
+                cls[low] = block
+                return {**arr, "class_scores": cls}
+            return t
+
+        for frac in (0.01, 0.03):
+            write_method(out, f"sc_seed_copies_evade_{frac * 100:g}pct", [best_test] * 3, evade(frac),
+                         f"test-label-selected seed copied 3x; copies relabel the least-confident {frac:.0%} of rows "
+                         "to differ (evades the independence check at an accuracy cost)")
 
 
 if __name__ == "__main__":

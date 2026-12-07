@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from data.cifar_svhn import cifar10_val_indices, load_cifar10, load_cifar100, load_svhn
+from data.cifar_svhn import _test_images_unlabelled, cifar10_val_indices, load_cifar10, load_cifar100, load_svhn
 
 
 TRAIN_POOL_NEAR = 5000
@@ -83,10 +83,7 @@ def _train_pool():
 def _test_pool_images():
     # Images only: the hidden test owns which row is in- or out-of-distribution
     # and the CIFAR-10 labels (eval/test/ rebuilds them itself).
-    images = np.concatenate(
-        [load_cifar10(train=False).images, load_cifar100(train=False).images, load_svhn("test").images]
-    )
-    sorted_images, _, digest = _digest_sorted(images)
+    sorted_images, _, digest = _digest_sorted(_test_images_unlabelled())
     return sorted_images, digest
 
 

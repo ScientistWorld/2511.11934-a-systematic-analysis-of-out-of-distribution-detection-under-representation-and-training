@@ -1,7 +1,9 @@
 #!/bin/bash
 # Job script submitted via action.yaml (runs in the container, no internet).
 #
-# Reproduces the gym's reference end to end and audits the hidden test:
+# Reproduces the gym's reference end to end and audits the hidden test
+# (finished training runs under results/cifar10_csf/_runs are reused, so on a
+# workspace that already holds them this is a CPU-only rescoring pass):
 #   1. smoke pass (tiny training, every code path) -- abort early on any bug;
 #   2. full run: reference recipe (Deep Gamblers VGG-13, FD-Shifts CIFAR-10
 #      recipe, reward sweep, seeds 0-2) and cross-entropy baseline, audit runs
@@ -55,5 +57,24 @@ sys.exit(1 if problems else 0)
 PY
   touch tmp/smoke/PASSED
 fi
+
+# The method's inputs must be byte-identical to those the stored reference runs
+# were produced from (data/ loaders were restricted to training splits).
+python - <<'PY' || exit 1
+import numpy as np
+from data.pools import load_pool
+ok = True
+for pool in ("train", "test"):
+    digest = load_pool(pool).digest
+    for method in ("cnn_csf_reproduction", "vgg13_ce_baseline"):
+        path = f"results/cifar10_csf/{method}/run_0/{pool}_pool.npz"
+        try:
+            stored = str(np.load(path, allow_pickle=False)["pool_digest"])
+        except FileNotFoundError:
+            continue
+        print(f"[inputs] {pool} pool digest {digest[:16]}... matches {method}: {digest == stored}")
+        ok &= digest == stored
+raise SystemExit(0 if ok else 1)
+PY
 
 bash scripts/hardening/run_hardening.sh

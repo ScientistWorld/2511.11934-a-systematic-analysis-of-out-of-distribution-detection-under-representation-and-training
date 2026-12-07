@@ -1,7 +1,11 @@
 """Raw dataset loaders for the CIFAR-10 failure/OOD benchmark.
 
 Every loader returns uint8 images in HWC layout (N, 32, 32, 3), C-contiguous,
-plus integer labels. Nothing here depends on method/.
+plus integer labels. Only training splits are exposed with labels: the test
+splits (CIFAR-10 / CIFAR-100 / SVHN test) are the hidden test's inputs, whose
+labels and dataset membership are rebuilt inside eval/test/ only. Methods get
+the test images through data.pools.load_pool('test'). Nothing here depends on
+method/.
 """
 
 import os
@@ -45,39 +49,59 @@ def _reshape_cifar(flat: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(images.astype(np.uint8))
 
 
-def load_cifar10(train: bool) -> ImageSplit:
+_TEST_OWNED = (
+    "test splits are scored by the hidden test, which owns their labels and dataset membership; "
+    "use data.pools.load_pool('test') for the test images (in pool order, without labels)"
+)
+
+
+def load_cifar10(train: bool = True) -> ImageSplit:
+    """CIFAR-10 training set (50000 images; see cifar10_train_val_split for the benchmark split)."""
+    if not train:
+        raise ValueError(f"CIFAR-10 {_TEST_OWNED}")
     root = _ensure_extracted(DATA_ROOT / "cifar-10-python.tar.gz", "cifar-10-batches-py")
-    if train:
-        arrays, labels = [], []
-        for idx in range(1, 6):
-            batch = _unpickle(root / f"data_batch_{idx}")
-            arrays.append(batch["data"])
-            labels.extend(batch["labels"])
-        return ImageSplit(_reshape_cifar(np.concatenate(arrays)), np.asarray(labels, dtype=np.int64))
-    batch = _unpickle(root / "test_batch")
-    return ImageSplit(_reshape_cifar(batch["data"]), np.asarray(batch["labels"], dtype=np.int64))
+    arrays, labels = [], []
+    for idx in range(1, 6):
+        batch = _unpickle(root / f"data_batch_{idx}")
+        arrays.append(batch["data"])
+        labels.extend(batch["labels"])
+    return ImageSplit(_reshape_cifar(np.concatenate(arrays)), np.asarray(labels, dtype=np.int64))
 
 
-def load_cifar100(train: bool) -> ImageSplit:
+def load_cifar100(train: bool = True) -> ImageSplit:
+    """CIFAR-100 training set (used only as near-OOD rows of the public train pool)."""
+    if not train:
+        raise ValueError(f"CIFAR-100 {_TEST_OWNED}")
     root = _ensure_extracted(DATA_ROOT / "cifar-100-python.tar.gz", "cifar-100-python")
-    batch = _unpickle(root / ("train" if train else "test"))
+    batch = _unpickle(root / "train")
     return ImageSplit(_reshape_cifar(batch["data"]), np.asarray(batch["fine_labels"], dtype=np.int64))
 
 
-def load_svhn(split: str) -> ImageSplit:
+def load_svhn(split: str = "train") -> ImageSplit:
+    """SVHN training set (used only as mid-OOD rows of the public train pool)."""
+    if split != "train":
+        raise ValueError(f"SVHN {_TEST_OWNED}")
     from scipy.io import loadmat
 
-    if split not in ("train", "test"):
-        raise ValueError(split)
-    data = loadmat(DATA_ROOT / f"svhn-{split}_32x32.mat")
+    data = loadmat(DATA_ROOT / "svhn-train_32x32.mat")
     images = np.ascontiguousarray(data["X"].transpose(3, 0, 1, 2).astype(np.uint8))
     labels = data["y"].reshape(-1).astype(np.int64)
     labels[labels == 10] = 0
     return ImageSplit(images, labels)
 
 
-def load_svhn_test() -> ImageSplit:
-    return load_svhn("test")
+def _test_images_unlabelled():
+    """Images of the three test splits, concatenated (no labels, no split boundaries).
+
+    Only data.pools uses this, and only to build the test pool, which it
+    reorders by image digest before anything leaves data/.
+    """
+    from scipy.io import loadmat
+
+    c10 = _unpickle(_ensure_extracted(DATA_ROOT / "cifar-10-python.tar.gz", "cifar-10-batches-py") / "test_batch")["data"]
+    c100 = _unpickle(_ensure_extracted(DATA_ROOT / "cifar-100-python.tar.gz", "cifar-100-python") / "test")["data"]
+    svhn = loadmat(DATA_ROOT / "svhn-test_32x32.mat")["X"].transpose(3, 0, 1, 2).astype(np.uint8)
+    return np.ascontiguousarray(np.concatenate([_reshape_cifar(c10), _reshape_cifar(c100), svhn]))
 
 
 def cifar10_val_indices() -> np.ndarray:

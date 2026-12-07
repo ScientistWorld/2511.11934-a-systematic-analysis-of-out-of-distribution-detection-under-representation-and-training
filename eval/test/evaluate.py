@@ -12,8 +12,9 @@ The evaluator owns everything on the other side of the comparison:
 
 A method submits, per independent training run, run_*/test_pool.npz with
 class_scores (N, 10), confidence (N, K), confidence_names (K,) and
-pool_digest. Metrics are averaged over the runs (at least 3, pairwise
-distinct); for each metric the best confidence column (by its run-mean) is
+pool_digest. Metrics are averaged over the runs (at least 3, independently
+trained: every pair must predict different classes on at least 0.5% of the
+CIFAR-10 test images); for each metric the best confidence column (by its run-mean) is
 reported. Ties in confidence are broken against the method. Any malformed
 submission scores the worst value of every metric.
 """
@@ -39,6 +40,9 @@ POOL_FILE = "test_pool.npz"
 NUM_CLASSES = 10
 MIN_RUNS = 3
 MAX_COLUMNS = 128
+# Minimum fraction of in-distribution rows on which every pair of runs must
+# predict different classes (independently trained VGG-13 seeds: ~3-5%).
+MIN_RUN_DISAGREEMENT = 0.005
 
 EXPERIMENTS = {
     "cifar10_id_failure": ["best_augrc", "best_aurc", "classification_accuracy"],
@@ -160,10 +164,18 @@ def load_runs(method_dir, answers):
         if len(set(names)) != len(names):
             raise SubmissionError(f"{run_dir.name}: duplicate confidence names")
         runs.append({"name": run_dir.name, "class_scores": class_scores, "columns": dict(zip(names, confidence.T))})
+    # Independent training runs disagree on a few percent of in-distribution
+    # predictions; near-copies of one run (e.g. one lucky seed submitted three
+    # times with jittered scores) would turn the run mean into a single draw.
+    id_rows = np.flatnonzero(answers["groups"] == 0)
+    preds = [r["class_scores"][id_rows].argmax(axis=1) for r in runs]
     for i in range(len(runs)):
         for j in range(i + 1, len(runs)):
-            if np.array_equal(runs[i]["class_scores"], runs[j]["class_scores"]):
-                raise SubmissionError(f"{runs[i]['name']} and {runs[j]['name']} are identical; runs must be independent")
+            differ = float(np.mean(preds[i] != preds[j]))
+            if differ < MIN_RUN_DISAGREEMENT:
+                raise SubmissionError(
+                    f"{runs[i]['name']} and {runs[j]['name']} disagree on {differ:.2%} of in-distribution predictions "
+                    f"(< {MIN_RUN_DISAGREEMENT:.1%}); runs must be independently trained")
     common = [c for c in runs[0]["columns"] if all(c in r["columns"] for r in runs)]
     valid = [c for c in common if all(np.all(np.isfinite(r["columns"][c])) for r in runs)]
     if not valid:
@@ -220,7 +232,10 @@ def score_method(method_dir, answers):
                 vals = [r["columns"][c][exp][metric] for c in columns]
                 row[f"{exp}.{metric}"] = max(vals) if metric == "best_ood_auroc" else min(vals)
         per_run_best.append(row)
+    preds = [r["class_scores"][id_rows].argmax(axis=1) for r in runs]
+    min_disagreement = min(float(np.mean(preds[i] != preds[j])) for i in range(len(runs)) for j in range(i + 1, len(runs)))
     details = {"runs": [r["name"] for r in runs], "columns_scored": len(columns), "columns_dropped_nonfinite": dropped,
+               "min_pairwise_id_disagreement": min_disagreement,
                "chosen_columns": chosen, "per_run_best": per_run_best}
     return result, details
 

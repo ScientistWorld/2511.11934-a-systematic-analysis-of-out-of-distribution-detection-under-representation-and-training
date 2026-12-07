@@ -2,14 +2,20 @@
 
 ## Research Question
 
-The benchmark asks whether an image classifier can attach a reliable confidence score to each prediction so that failures are ranked ahead of ordinary correct in-distribution predictions. The same scoring interface must cover two cases: in-distribution misclassification detection on CIFAR-10 test images, and out-of-distribution detection when CIFAR-10 is the in-distribution label space and held-out image datasets are presented as unknown inputs.
+Can an image classifier attach a reliable confidence score to each prediction, so that failures are ranked behind correct in-distribution predictions? The same scoring interface must serve two failure sources: ordinary misclassifications of in-distribution (CIFAR-10) test images, and out-of-distribution inputs from datasets outside CIFAR-10's label space, at two levels of shift severity.
 
-The minimal reproduction focuses on a compact CIFAR-10 benchmark with three scored settings: ID failure detection, near-OOD detection with semantically close natural-image data, and mid-OOD detection with a stronger but still image-like domain shift.
+This gym scores three settings on the complete public test sets:
+
+- **ID failure detection** — rank misclassified CIFAR-10 test images behind correctly classified ones.
+- **Near-OOD detection** — rank CIFAR-100 test images (semantically close natural images) behind correctly classified CIFAR-10 test images.
+- **Mid-OOD detection** — rank SVHN test images (a stronger domain shift) behind correctly classified CIFAR-10 test images.
+
+The paper groups OOD datasets into near / mid / far regimes by CLIP-embedding distance to CIFAR-10; CIFAR-100 is near and SVHN is mid in that grouping.
 
 ## Why It Matters
 
-High-confidence mistakes are a safety problem for deployed classifiers. A useful solution should reject or flag likely failures before they are accepted by downstream systems, and should keep working as the distribution shift changes from close semantic neighbors to more obvious domain shifts.
+High-confidence mistakes ("silent failures") are a safety problem for deployed classifiers. A useful confidence score lets a system reject likely failures before they reach downstream decisions, and it has to keep working as the source of failure changes from ordinary in-distribution errors to close semantic neighbours to obvious domain shifts. Scores that are strong in one regime are often weak in another.
 
 ## Success Criteria
 
-A successful system produces scalar confidence scores that rank accepted, correct CIFAR-10 inputs ahead of failures and OOD inputs. Success is measured by threshold-free risk-coverage metrics, with lower area indicating better failure ranking. The system should also preserve the benchmark's constraints: no test-set tuning, no use of OOD labels for training the detector, and fair comparison across the same CIFAR-10 model, splits, and OOD datasets.
+A better solution produces confidence scores with lower area under the (generalized) risk-coverage curve and higher OOD AUROC in all three settings, while keeping the CIFAR-10 classifier at least as accurate. It must respect the benchmark's constraints: CIFAR-10 is the only training data, nothing is trained, fitted or tuned on OOD images, the classifier family and scale stay comparable to a VGG-13 trained from scratch, and results are averaged over at least three independently trained runs. See `briefing/evaluation.md` for the exact measurement and `scoring/CONSTRAINTS.md` for the rules.

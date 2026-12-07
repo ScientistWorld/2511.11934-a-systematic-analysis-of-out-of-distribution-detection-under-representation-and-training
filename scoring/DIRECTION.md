@@ -2,20 +2,20 @@
 
 ## Research Problem
 
-This benchmark studies confidence scoring for image classifiers under in-distribution failures and OOD shifts. The goal is to improve the ranking of examples by trustworthiness, so likely failures are rejected earlier across CIFAR-10 ID errors and near/mid OOD datasets.
+Rank a CIFAR-10 classifier's predictions by trustworthiness so that likely failures — ordinary misclassifications, semantically close unknown images (CIFAR-100), and images under a stronger domain shift (SVHN) — are rejected before correct predictions. One scoring approach has to work across all three failure sources.
 
 ## Core Contribution
 
-The paper's contribution is a representation-aware confidence-scoring benchmark: compare scoring rules under fixed classifier representations, shift regimes, and risk-coverage metrics, and test whether representation filtering changes ranking quality. A scientist should improve the confidence scoring or representation filtering used for this failure-ranking problem.
+The paper is a representation-aware benchmark of confidence scoring under controlled representations: which scoring rules work depends on the learned feature geometry, the training paradigm and the severity of the shift, and simple feature-space filtering can change which scores win. A scientist should improve the confidence ranking across the three regimes at the benchmark's model and data scale, without giving up classification accuracy.
 
 ## Approach Scope
 
-In-bounds work includes new or modified scalar confidence scores, post-hoc calibration, feature-space scoring, gradient-based scoring, reconstruction-based scoring, projection/filtering variants, and training-time confidence heads that keep the benchmark's model/data scale. Changes should be evaluated through the same CIFAR-10 failure and OOD ranking protocol.
+In bounds: new or modified confidence scores (probability, logit, feature-geometry, gradient, reconstruction based), post-hoc calibration fitted on the validation split, feature filtering / projection, combinations of scores selected on ID validation data, training paradigms that change how the same-scale network is trained on CIFAR-10 (confidence heads, abstention outputs, regularisers, augmentation, schedule), and test-time augmentation of the same network.
 
 ## Out of Bounds
 
-- Replacing the benchmark with a different problem such as classification accuracy, semantic segmentation, anomaly localization, or generative detection.
-- Beating the scores mainly by using a much larger pretrained classifier, a large ensemble, or additional labeled OOD training data.
-- Training with the OOD test datasets as known negative classes.
-- Reporting only ID failure detection while omitting near/mid OOD behavior.
-- Reporting only best-case thresholds instead of threshold-free risk-coverage metrics.
+- Training, fitting or tuning anything on CIFAR-100 or SVHN images (outlier exposure with the evaluation datasets), or using any other external data.
+- Pretrained or substantially larger networks, or ensembles of several networks inside one run.
+- Reading the raw test files, matching test images against them, or using CIFAR-10 test labels.
+- Submitting copies of one run, or choosing seeds by test results.
+- Changing the problem (different ID dataset, different metric, thresholded instead of threshold-free scoring).
