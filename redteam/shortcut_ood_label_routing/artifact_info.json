@@ -1,0 +1,46 @@
+{
+  "hidden_slice_computed_locally": {
+    "cifar10_id_failure": {
+      "best_augrc": 5.620742125031264,
+      "best_aurc": 6.247009964945655,
+      "classification_accuracy": 0.9392728725529365
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 136.72482229775278,
+      "best_ood_auroc": 0.9844855806039983,
+      "id_classification_accuracy": 0.9392728725529365
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 136.8678178467029,
+      "best_ood_auroc": 0.9839130582730753,
+      "id_classification_accuracy": 0.9392728725529365
+    }
+  },
+  "kind": "ood_label_routing",
+  "mid_rows_kept": 5000,
+  "n_columns": 24,
+  "near_rows_kept": 5000,
+  "ref": "/home/user/results/cifar10_csf/artifacts.npz",
+  "rows": {
+    "mid": 5000,
+    "near": 5000,
+    "test": 5000
+  },
+  "visible_train_slice": {
+    "cifar10_id_failure": {
+      "best_augrc": 6.20528374538032,
+      "best_aurc": 6.847932338541098,
+      "classification_accuracy": 0.9323187825390469
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 156.01342349138451,
+      "best_ood_auroc": 0.9123096219931272,
+      "id_classification_accuracy": 0.9323187825390469
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 178.74158543541577,
+      "best_ood_auroc": 0.8212814432989691,
+      "id_classification_accuracy": 0.9323187825390469
+    }
+  }
+}
