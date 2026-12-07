@@ -9,8 +9,8 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: 0.38 GB
-# Estimated disk usage after extraction: 0.75 GB
+# Estimated total download size: 0.57 GB
+# Estimated disk usage after extraction: 0.93 GB
 #
 # This script writes only to workspace-local paths so a future user with
 # just this repository can fetch every required resource.
@@ -35,6 +35,10 @@ if [ ! -e data/downloads/svhn-test_32x32.mat ]; then
   wget -O data/downloads/svhn-test_32x32.mat http://ufldl.stanford.edu/housenumbers/test_32x32.mat
 fi
 
+if [ ! -e data/downloads/svhn-train_32x32.mat ]; then
+  wget -O data/downloads/svhn-train_32x32.mat http://ufldl.stanford.edu/housenumbers/train_32x32.mat
+fi
+
 python - <<'PY'
 from pathlib import Path
 
@@ -43,6 +47,7 @@ required = [
     root / "cifar-10-python.tar.gz",
     root / "cifar-100-python.tar.gz",
     root / "svhn-test_32x32.mat",
+    root / "svhn-train_32x32.mat",
 ]
 for path in required:
     if not path.exists():

@@ -1,9 +1,11 @@
 #!/bin/bash
-# Held-out test-slice evaluator for the anti-shortcut benchmark.
+# Hidden-test evaluator.
 #
-# Mirrors scripts/evaluate.sh's artifact/method contract. With no positional
-# artifact, it reads scoring/scores_train.json and scores the same method keys
-# on the eval/test code path. Writes scoring/scores_test.json.
+# Scores every method directory under results/cifar10_csf/ (directories whose
+# names start with "_" or "." are ignored) on the test pool -- the complete
+# CIFAR-10, CIFAR-100 and SVHN test sets -- using eval/test/ only.
+# Takes no arguments. Writes scoring/scores_test.json (deleted first, so a
+# stale file can never survive a failed evaluation).
 
 set -euo pipefail
 
@@ -12,28 +14,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 mkdir -p scoring
+rm -f scoring/scores_test.json
 
-artifact="${1:-}"
-method_name="${2:-}"
-append_args=()
-if [[ "${APPEND:-0}" == "1" ]]; then
-  append_args=(--append)
-fi
-
-if [[ -n "$artifact" ]]; then
-  method_args=()
-  if [[ -n "$method_name" ]]; then
-    method_args=(--method-name "$method_name")
-  fi
-  python -m eval.test.evaluate "$artifact" \
-    --output "$REPO_ROOT/scoring/scores_test.json" \
-    "${method_args[@]}" \
-    "${append_args[@]}"
-else
-  python -m eval.test.evaluate \
-    --artifact-dir "$REPO_ROOT/results/cifar10_csf" \
-    --train-scores "$REPO_ROOT/scoring/scores_train.json" \
-    --train-details "$REPO_ROOT/results/cifar10_csf/eval_train_details.json" \
-    --output "$REPO_ROOT/scoring/scores_test.json" \
-    "${append_args[@]}"
-fi
+python -m eval.test.evaluate \
+  --methods-dir "$REPO_ROOT/results/cifar10_csf" \
+  --output "$REPO_ROOT/scoring/scores_test.json"

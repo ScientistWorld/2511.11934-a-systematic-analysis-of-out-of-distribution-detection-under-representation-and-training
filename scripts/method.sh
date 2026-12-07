@@ -1,10 +1,13 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
+# Run the paper's method (reference): VGG-13 trained from scratch with the
+# Deep Gamblers paradigm, reward selected on the validation split, three
+# independent seeds, scored with the paper's confidence-scoring portfolio.
+# Writes results/cifar10_csf/cnn_csf_reproduction/run_{0,1,2}/ and scores the
+# public pool via scripts/evaluate.sh.
 #
 # Usage:
 #   bash scripts/method.sh
+# Optional environment overrides: EPOCHS, PRETRAIN_EPOCHS, SEEDS, REWARDS.
 
 set -euo pipefail
 
@@ -12,26 +15,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-loss="${1:-deep_gambler}"
-epochs="${EPOCHS:-40}"
-train_items="${TRAIN_ITEMS:-50000}"
-eval_items="${EVAL_ITEMS:-5000}"
-optimizer="${OPTIMIZER:-sgd}"
-lr="${LR:-0.05}"
-reward="${REWARD:-12.0}"
-model="${MODEL:-vgg13}"
-output="${OUTPUT:-$REPO_ROOT/results/cifar10_csf/artifacts.npz}"
-method_name="${METHOD_NAME:-cnn_csf_reproduction}"
+python -m method.pipeline \
+  --name cnn_csf_reproduction \
+  --recipe dg_e300 \
+  --loss deep_gambler \
+  --rewards ${REWARDS:-2.2 3 6 10} \
+  --seeds ${SEEDS:-0 1 2} \
+  --epochs "${EPOCHS:-300}" \
+  --pretrain-epochs "${PRETRAIN_EPOCHS:-100}"
 
-python -m method.run_cifar10 \
-  --loss "$loss" \
-  --epochs "$epochs" \
-  --optimizer "$optimizer" \
-  --lr "$lr" \
-  --reward "$reward" \
-  --model "$model" \
-  --train-items "$train_items" \
-  --eval-items "$eval_items" \
-  --output "$output"
-
-bash scripts/evaluate.sh "$output" "$method_name"
+bash scripts/evaluate.sh

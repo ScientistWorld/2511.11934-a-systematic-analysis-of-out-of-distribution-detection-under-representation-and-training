@@ -1,9 +1,11 @@
 #!/bin/bash
-# Train-slice evaluator for the anti-shortcut benchmark.
+# Public train-side evaluator.
 #
-# Mirrors scripts/evaluate.sh's artifact/method contract, but defaults to
-# enumerating every .npz artifact under results/cifar10_csf instead of a fixed
-# method name. Writes scoring/scores_train.json.
+# Scores every method directory under results/cifar10_csf/ (directories whose
+# names start with "_" or "." are ignored) on the public train pool built by
+# data/pools.py (CIFAR-10 validation split, CIFAR-100 train subset, SVHN train
+# subset). Same submission contract and scoring rules as the hidden test.
+# Takes no arguments. Writes scoring/scores_train.json.
 
 set -euo pipefail
 
@@ -12,26 +14,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 mkdir -p scoring
+rm -f scoring/scores_train.json
 
-artifact="${1:-}"
-method_name="${2:-}"
-append_args=()
-if [[ "${APPEND:-0}" == "1" ]]; then
-  append_args=(--append)
-fi
-
-if [[ -n "$artifact" ]]; then
-  method_args=()
-  if [[ -n "$method_name" ]]; then
-    method_args=(--method-name "$method_name")
-  fi
-  python -m eval.train.evaluate "$artifact" \
-    --output "$REPO_ROOT/scoring/scores_train.json" \
-    "${method_args[@]}" \
-    "${append_args[@]}"
-else
-  python -m eval.train.evaluate \
-    --artifact-dir "$REPO_ROOT/results/cifar10_csf" \
-    --output "$REPO_ROOT/scoring/scores_train.json" \
-    "${append_args[@]}"
-fi
+python -m eval.train.evaluate \
+  --methods-dir "$REPO_ROOT/results/cifar10_csf" \
+  --output "$REPO_ROOT/scoring/scores_train.json"

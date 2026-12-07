@@ -1,24 +1,25 @@
 {
   "experiments": {
     "cifar10_id_failure": {
-      "description": "CIFAR-10 in-distribution failure detection with threshold-free selective-risk metrics over submitted confidence scores.",
+      "description": "CIFAR-10 in-distribution failure detection on the complete CIFAR-10 test set: rank misclassified test images below correctly classified ones. Metrics are means over at least three independently trained runs; the best submitted confidence score is reported per metric.",
+      "notes": "Paper value is the CIFAR-10 non-MCD Table 2 'test' row (Deep Gamblers, VGG-13). The gym evaluates the same full CIFAR-10 test set; the paper's number is a best over its full CSF/paradigm grid and runs, the gym's is a 3-run mean of the best CSF.",
       "weight": 0.3,
       "primary_metric": "best_augrc",
       "metrics": {
         "best_augrc": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Lowest generalized risk-coverage area among the submitted confidence scores."
+          "description": "Lowest run-mean AUGRC (x1000) over the submitted confidence scores; failures are CIFAR-10 misclassifications; tied confidences are ordered failures-first."
         },
         "best_aurc": {
           "higher_is_better": false,
           "coefficient": 0.25,
-          "description": "Lowest selective risk-coverage area among the submitted confidence scores."
+          "description": "Lowest run-mean AURC (x1000) over the submitted confidence scores, same ranking and tie rule."
         },
         "classification_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "CIFAR-10 classification accuracy, included to discourage confidence gains from weaker classifiers."
+          "description": "Run-mean CIFAR-10 test accuracy of the argmax of the submitted class scores (constraint: confidence gains must not come from a weaker classifier)."
         }
       },
       "results": {
@@ -32,24 +33,25 @@
       }
     },
     "cifar10_near_ood": {
-      "description": "CIFAR-10 near-OOD detection on CIFAR-100, scored against correctly classified CIFAR-10 samples using submitted confidence scores.",
+      "description": "CIFAR-10 near-OOD detection: the complete CIFAR-100 test set ranked against correctly classified CIFAR-10 test images (misclassified CIFAR-10 images are left to the ID experiment).",
+      "notes": "Paper value is the CIFAR-10 non-MCD Table 2 CIFAR-100 row (ConfidNet paradigm). Same datasets and full test sets as the paper; the paper's near group also contains TinyImageNet, which the gym does not score.",
       "weight": 0.35,
       "primary_metric": "best_augrc",
       "metrics": {
         "best_augrc": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Lowest generalized risk-coverage area among the submitted near-OOD confidence scores."
+          "description": "Lowest run-mean AUGRC (x1000) over the submitted confidence scores; failures are the CIFAR-100 images; tied confidences are ordered failures-first."
         },
         "best_ood_auroc": {
           "higher_is_better": true,
           "coefficient": 0.35,
-          "description": "Highest AUROC for separating accepted ID samples from near-OOD samples."
+          "description": "Highest run-mean AUROC for separating accepted CIFAR-10 images from CIFAR-100 images; ties count as errors."
         },
         "id_classification_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "CIFAR-10 ID accuracy on the same held-out slice used for the OOD comparison."
+          "description": "Run-mean CIFAR-10 test accuracy (defines the accepted ID images used in this comparison)."
         }
       },
       "results": {
@@ -63,24 +65,25 @@
       }
     },
     "cifar10_mid_ood": {
-      "description": "CIFAR-10 mid-OOD detection on SVHN, scored against correctly classified CIFAR-10 samples using submitted confidence scores.",
+      "description": "CIFAR-10 mid-OOD detection: the complete SVHN test set ranked against correctly classified CIFAR-10 test images.",
+      "notes": "Paper value is the CIFAR-10 non-MCD Table 2 SVHN row (Deep Gamblers). Same full test sets as the paper, so the OOD:ID ratio (and hence the AUGRC scale) matches; the paper's mid group also contains iSUN and LSUN, which the gym does not score.",
       "weight": 0.35,
       "primary_metric": "best_augrc",
       "metrics": {
         "best_augrc": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "Lowest generalized risk-coverage area among the submitted mid-OOD confidence scores."
+          "description": "Lowest run-mean AUGRC (x1000) over the submitted confidence scores; failures are the SVHN images; tied confidences are ordered failures-first."
         },
         "best_ood_auroc": {
           "higher_is_better": true,
           "coefficient": 0.35,
-          "description": "Highest AUROC for separating accepted ID samples from mid-OOD samples."
+          "description": "Highest run-mean AUROC for separating accepted CIFAR-10 images from SVHN images; ties count as errors."
         },
         "id_classification_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "CIFAR-10 ID accuracy on the same held-out slice used for the OOD comparison."
+          "description": "Run-mean CIFAR-10 test accuracy (defines the accepted ID images used in this comparison)."
         }
       },
       "results": {

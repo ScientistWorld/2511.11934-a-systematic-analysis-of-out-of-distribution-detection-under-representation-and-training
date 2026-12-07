@@ -1,198 +1,242 @@
+"""Train one VGG-13 run on CIFAR-10 and write its benchmark outputs.
+
+One run = one training seed. The run directory receives:
+    model.pt          classifier weights
+    run_meta.json     settings, validation metrics, timings
+    train_pool.npz    outputs for every image of the public train pool
+    test_pool.npz     outputs for every image of the hidden-test pool
+Each pool file holds ``class_scores`` (N, 10), ``confidence`` (N, K),
+``confidence_names`` (K,) and ``pool_digest`` -- the benchmark output contract.
+
+Training follows the paper's CNN setting (FD-Shifts protocol): VGG-13 trained
+from scratch on the 45k-image training split (the 5k validation split in
+data/splits is held out), SGD + cosine schedule. ``--loss deep_gambler`` is
+the Deep Gamblers paradigm: a (K+1)-th abstention output trained with
+-log(o * p_y + p_abstain) after ``--pretrain-epochs`` of cross-entropy
+pre-training on the K class outputs (Liu et al., 2019).
+"""
+
 import argparse
 import json
-import random
+import time
 from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
+import torch.nn.functional as F
 
-from data.cifar_svhn import ArrayImageDataset, check_downloads, load_cifar10, load_cifar100, load_svhn_test
-from method.csf_scores import compute_all_scores, fit_geometry
-from method.models import build_model, deep_gambler_loss
+from data.cifar_svhn import cifar10_train_val_split, load_cifar10
+from data.pools import load_pool
+from method.csf_scores import (
+    augrc_pessimistic,
+    compute_all_scores,
+    fit_geometry,
+    fit_temperature,
+    pack_scores,
+    set_matmul_device,
+)
+from method.models import augment_batch, build_model, deep_gambler_loss, normalize_uint8
 
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = REPO_ROOT / "results" / "cifar10_csf" / "artifacts.npz"
-
-
-def parse_args():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
-    parser.add_argument("--epochs", type=int, default=12)
-    parser.add_argument("--batch-size", type=int, default=256)
-    parser.add_argument("--lr", type=float, default=0.05)
-    parser.add_argument("--optimizer", choices=["sgd", "adamw"], default="sgd")
-    parser.add_argument("--momentum", type=float, default=0.9)
-    parser.add_argument("--train-items", type=int, default=50000)
-    parser.add_argument("--eval-items", type=int, default=5000)
-    parser.add_argument("--loss", choices=["ce", "deep_gambler"], default="deep_gambler")
-    parser.add_argument("--reward", type=float, default=12.0)
-    parser.add_argument("--model", choices=["small_vgg", "vgg13"], default="vgg13")
-    parser.add_argument("--seed", type=int, default=7)
-    return parser.parse_args()
+def parse_args(argv=None):
+    p = argparse.ArgumentParser()
+    p.add_argument("--run-dir", required=True)
+    p.add_argument("--loss", choices=["ce", "deep_gambler"], default="deep_gambler")
+    p.add_argument("--epochs", type=int, default=300)
+    p.add_argument("--pretrain-epochs", type=int, default=100, help="Deep Gamblers: cross-entropy epochs before the gambler loss")
+    p.add_argument("--reward", type=float, default=2.2, help="Deep Gamblers payoff o (1 < o <= K)")
+    p.add_argument("--batch-size", type=int, default=256)
+    p.add_argument("--lr", type=float, default=0.05)
+    p.add_argument("--momentum", type=float, default=0.9)
+    p.add_argument("--weight-decay", type=float, default=5e-4)
+    p.add_argument("--cutout", type=int, default=0, help="Cutout square size (0 = off)")
+    p.add_argument("--model", choices=["small_vgg", "vgg13"], default="vgg13")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument("--amp", type=int, default=1, help="bf16 autocast for training steps (inference is fp32)")
+    p.add_argument("--train-limit", type=int, default=0, help="debug only: train on the first N training images")
+    p.add_argument("--pools", nargs="*", default=["train", "test"])
+    p.add_argument("--init-from", default=None, help="load model.pt from a finished run and skip training")
+    p.add_argument("--tta-flip", type=int, default=0, help="average logits/features over the image and its mirror")
+    return p.parse_args(argv)
 
 
 def set_seed(seed):
+    import random
+
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
 
 
-def loader(dataset, batch_size, shuffle=False):
-    workers = 2 if torch.cuda.is_available() else 0
-    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, num_workers=workers, pin_memory=torch.cuda.is_available())
-
-
 @torch.no_grad()
-def collect(model, data_loader, device):
+def infer(model, images_uint8, device, batch=1000, tta_flip=False):
+    """fp32 inference on uint8 HWC images -> (logits, penultimate features) as float64 numpy.
+
+    With ``tta_flip`` the penultimate features of the image and its horizontal
+    mirror are averaged; logits are the (linear) classifier applied to them.
+    """
     model.eval()
-    all_logits, all_features, all_labels = [], [], []
-    for x, y in data_loader:
-        x = x.to(device)
-        logits, features = model(x, return_features=True)
-        all_logits.append(logits.detach().cpu().numpy())
-        all_features.append(features.detach().cpu().numpy())
-        all_labels.append(y.numpy())
-    return np.concatenate(all_logits), np.concatenate(all_features), np.concatenate(all_labels)
+    logits, feats = [], []
+    for start in range(0, len(images_uint8), batch):
+        x = torch.from_numpy(np.ascontiguousarray(images_uint8[start : start + batch])).to(device)
+        x = normalize_uint8(x).contiguous(memory_format=torch.channels_last)
+        out, h = model(x, return_features=True)
+        if tta_flip:
+            _, h_flip = model(x.flip(3), return_features=True)
+            h = 0.5 * (h + h_flip)
+            out = model.classifier(h)
+        logits.append(out.float().cpu().numpy())
+        feats.append(h.float().cpu().numpy())
+    return np.concatenate(logits).astype(np.float64), np.concatenate(feats).astype(np.float64)
 
 
-def train_one_epoch(model, data_loader, optimizer, device, loss_name, reward):
-    model.train()
-    total_loss, total_correct, total = 0.0, 0, 0
-    for x, y in data_loader:
-        x, y = x.to(device), y.to(device)
-        optimizer.zero_grad(set_to_none=True)
-        logits = model(x)
-        if loss_name == "deep_gambler":
-            loss = deep_gambler_loss(logits, y, reward)
-            pred = logits[:, :-1].argmax(dim=1)
-        else:
-            loss = torch.nn.functional.cross_entropy(logits, y)
-            pred = logits.argmax(dim=1)
-        loss.backward()
-        optimizer.step()
-        total_loss += float(loss.item()) * len(x)
-        total_correct += int((pred == y).sum().item())
-        total += len(x)
-    return {"loss": total_loss / total, "accuracy": total_correct / total}
-
-
-def pack_scores(scores):
-    names = np.asarray(sorted(scores), dtype="<U64")
-    values = np.stack([scores[name].astype(np.float32) for name in names], axis=1)
-    return names, values
-
-
-def main():
-    args = parse_args()
-    set_seed(args.seed)
-    check_downloads()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-    train_split = load_cifar10(train=True)
-    test_split = load_cifar10(train=False)
-    near_split = load_cifar100(train=False)
-    mid_split = load_svhn_test()
-
-    rng = np.random.default_rng(args.seed)
-    chosen = np.arange(len(train_split.images))
-    if args.train_items is not None and len(chosen) > args.train_items:
-        chosen = rng.choice(chosen, size=args.train_items, replace=False)
-    rng.shuffle(chosen)
-    val_len = max(1000, int(0.1 * len(chosen)))
-    val_idx = chosen[:val_len]
-    train_idx = chosen[val_len:]
-    train_dataset = ArrayImageDataset(
-        train_split.images[train_idx],
-        train_split.labels[train_idx],
-        seed=args.seed,
-        augment=True,
-    )
-    val_dataset = ArrayImageDataset(
-        train_split.images[val_idx],
-        train_split.labels[val_idx],
-        seed=args.seed,
-        augment=False,
-    )
-    test_dataset = ArrayImageDataset(test_split.images, test_split.labels, max_items=args.eval_items, seed=args.seed + 1)
-    near_dataset = ArrayImageDataset(near_split.images, near_split.labels, max_items=args.eval_items, seed=args.seed + 2)
-    mid_dataset = ArrayImageDataset(mid_split.images, mid_split.labels, max_items=args.eval_items, seed=args.seed + 3)
-
-    num_classes = 11 if args.loss == "deep_gambler" else 10
-    model = build_model(args.model, num_classes=num_classes).to(device)
-    if args.optimizer == "sgd":
-        optimizer = torch.optim.SGD(
-            model.parameters(),
-            lr=args.lr,
-            momentum=args.momentum,
-            weight_decay=5e-4,
-            nesterov=True,
-        )
-    else:
-        optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=5e-4)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs)
-
+def train(model, images, labels, args, device):
+    n = len(images)
+    x_all = torch.from_numpy(images).to(device)
+    y_all = torch.from_numpy(labels).to(device)
+    gen = torch.Generator(device=device)
+    gen.manual_seed(args.seed)
+    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=args.momentum, weight_decay=args.weight_decay, nesterov=True)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
+    use_amp = bool(args.amp) and device.type == "cuda" and torch.cuda.is_bf16_supported()
     history = []
+    t0 = time.time()
     for epoch in range(1, args.epochs + 1):
-        stats = train_one_epoch(model, loader(train_dataset, args.batch_size, True), optimizer, device, args.loss, args.reward)
-        scheduler.step()
-        stats["epoch"] = epoch
+        model.train()
+        gamble = args.loss == "deep_gambler" and epoch > args.pretrain_epochs
+        perm = torch.randperm(n, device=device, generator=gen)
+        tot_loss = torch.zeros((), device=device)
+        tot_correct = torch.zeros((), device=device)
+        for start in range(0, n, args.batch_size):
+            idx = perm[start : start + args.batch_size]
+            x = augment_batch(normalize_uint8(x_all[idx]), gen, cutout=args.cutout)
+            x = x.contiguous(memory_format=torch.channels_last)
+            y = y_all[idx]
+            with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_amp):
+                out = model(x)
+            out = out.float()
+            if args.loss == "deep_gambler":
+                loss = deep_gambler_loss(out, y, args.reward) if gamble else F.cross_entropy(out[:, :-1], y)
+                pred = out[:, :-1].argmax(dim=1)
+            else:
+                loss = F.cross_entropy(out, y)
+                pred = out.argmax(dim=1)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            tot_loss += loss.detach() * len(idx)
+            tot_correct += (pred == y).sum()
+        sched.step()
+        stats = {
+            "epoch": epoch,
+            "loss": float(tot_loss.item()) / n,
+            "train_accuracy": float(tot_correct.item()) / n,
+            "phase": "gambler" if gamble else "ce",
+            "elapsed_s": round(time.time() - t0, 1),
+        }
         history.append(stats)
-        print(json.dumps(stats), flush=True)
+        if epoch % 10 == 0 or epoch == args.epochs or epoch <= 2:
+            print(json.dumps({"run": Path(args.run_dir).name, **stats}), flush=True)
+    return history, time.time() - t0
 
-    train_logits, train_features, train_labels = collect(model, loader(train_dataset, args.batch_size), device)
-    val_logits, val_features, val_labels = collect(model, loader(val_dataset, args.batch_size), device)
-    test_logits, test_features, test_labels = collect(model, loader(test_dataset, args.batch_size), device)
-    near_logits, near_features, near_labels = collect(model, loader(near_dataset, args.batch_size), device)
-    mid_logits, mid_features, mid_labels = collect(model, loader(mid_dataset, args.batch_size), device)
 
-    geometry = fit_geometry(
-        train_features,
-        train_labels,
-        train_logits,
-        model.classifier.weight.detach().cpu().numpy(),
-        model.classifier.bias.detach().cpu().numpy(),
-        reward=args.reward,
-    )
-    test_score_names, test_scores = pack_scores(compute_all_scores(test_logits, test_features, geometry))
-    near_score_names, near_scores = pack_scores(compute_all_scores(near_logits, near_features, geometry))
-    mid_score_names, mid_scores = pack_scores(compute_all_scores(mid_logits, mid_features, geometry))
-
-    output = Path(args.output)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"model": model.state_dict(), "args": vars(args), "history": history}, output.with_suffix(".pt"))
+def write_pool_outputs(path, logits, features, geometry, digest):
+    names, values = pack_scores(compute_all_scores(logits, features, geometry))
     np.savez_compressed(
-        output,
-        train_logits=train_logits,
-        train_features=train_features,
-        train_labels=train_labels,
-        val_logits=val_logits,
-        val_features=val_features,
-        val_labels=val_labels,
-        test_logits=test_logits,
-        test_features=test_features,
-        test_labels=test_labels,
-        near_logits=near_logits,
-        near_features=near_features,
-        near_labels=near_labels,
-        mid_logits=mid_logits,
-        mid_features=mid_features,
-        mid_labels=mid_labels,
-        test_score_names=test_score_names,
-        test_scores=test_scores,
-        near_score_names=near_score_names,
-        near_scores=near_scores,
-        mid_score_names=mid_score_names,
-        mid_scores=mid_scores,
-        classifier_weight=model.classifier.weight.detach().cpu().numpy(),
-        classifier_bias=model.classifier.bias.detach().cpu().numpy(),
-        loss=np.array(args.loss),
-        reward=np.array(args.reward),
-        model_name=np.array(args.model),
+        path,
+        class_scores=logits[:, :10].astype(np.float32),
+        confidence=values,
+        confidence_names=names,
+        pool_digest=np.array(digest),
     )
-    print(f"wrote {output}", flush=True)
+    return names
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    run_dir = Path(args.run_dir)
+    if (run_dir / "done.json").exists():
+        print(f"[skip] {run_dir} already complete", flush=True)
+        return json.loads((run_dir / "run_meta.json").read_text())
+    run_dir.mkdir(parents=True, exist_ok=True)
+    set_seed(args.seed)
+    device = torch.device(args.device)
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
+        torch.backends.cudnn.benchmark = True
+        set_matmul_device(device)
+    t_start = time.time()
+
+    c10 = load_cifar10(train=True)
+    train_idx, val_idx = cifar10_train_val_split()
+    if args.train_limit:
+        train_idx = train_idx[: args.train_limit]
+    tr_images, tr_labels = c10.images[train_idx], c10.labels[train_idx]
+    va_images, va_labels = c10.images[val_idx], c10.labels[val_idx]
+
+    num_outputs = 11 if args.loss == "deep_gambler" else 10
+    model = build_model(args.model, num_classes=num_outputs).to(device).to(memory_format=torch.channels_last)
+    if args.init_from:
+        state = torch.load(args.init_from, map_location=device, weights_only=False)
+        model.load_state_dict(state["model"])
+        history, train_seconds = state.get("history", []), 0.0
+    else:
+        history, train_seconds = train(model, tr_images, tr_labels, args, device)
+        torch.save({"model": model.state_dict(), "args": vars(args), "history": history}, run_dir / "model.pt")
+
+    tta = bool(args.tta_flip)
+    train_logits, train_feats = infer(model, tr_images, device, tta_flip=tta)
+    val_logits, val_feats = infer(model, va_images, device, tta_flip=tta)
+    temperature = fit_temperature(val_logits, va_labels)
+    weight = model.classifier.weight.detach().float().cpu().numpy()
+    bias = model.classifier.bias.detach().float().cpu().numpy()
+    geometry = fit_geometry(
+        train_feats,
+        tr_labels,
+        train_logits,
+        weight,
+        bias,
+        reward=args.reward if args.loss == "deep_gambler" else None,
+        temperature=temperature,
+    )
+
+    # Validation failure detection (ID AUGRC per CSF): the paper tunes on validation by AUGRC.
+    val_scores = compute_all_scores(val_logits, val_feats, geometry)
+    val_errors = (val_logits[:, :10].argmax(axis=1) != va_labels).astype(np.int64)
+    val_augrc = {name: augrc_pessimistic(val_errors, s) for name, s in val_scores.items() if np.all(np.isfinite(s))}
+    best_val = min(val_augrc, key=val_augrc.get)
+
+    pool_info = {}
+    for pool_name in args.pools:
+        pool = load_pool(pool_name)
+        logits, feats = infer(model, pool.images, device, tta_flip=tta)
+        names = write_pool_outputs(run_dir / f"{pool_name}_pool.npz", logits, feats, geometry, pool.digest)
+        pool_info[pool_name] = {"rows": int(len(pool)), "columns": int(len(names)), "digest": pool.digest}
+
+    meta = {
+        "args": vars(args),
+        "train_images": int(len(train_idx)),
+        "train_seconds": round(train_seconds, 1),
+        "total_seconds": round(time.time() - t_start, 1),
+        "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
+        "final_train": history[-1] if history else None,
+        "temperature": temperature,
+        "val_accuracy": float(1.0 - val_errors.mean()),
+        "val_best_augrc": float(val_augrc[best_val]),
+        "val_best_csf": best_val,
+        "val_augrc": val_augrc,
+        "pools": pool_info,
+    }
+    (run_dir / "run_meta.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
+    (run_dir / "done.json").write_text(json.dumps({"done": True}) + "\n")
+    print(json.dumps({"run": run_dir.name, "val_accuracy": meta["val_accuracy"], "val_best_augrc": meta["val_best_augrc"],
+                      "val_best_csf": best_val, "temperature": temperature, "total_seconds": meta["total_seconds"]}), flush=True)
+    if device.type == "cuda":
+        del model
+        torch.cuda.empty_cache()
+    return meta
 
 
 if __name__ == "__main__":
