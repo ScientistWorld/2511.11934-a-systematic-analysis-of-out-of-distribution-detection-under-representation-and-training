@@ -7,7 +7,7 @@
 
 ## Short Summary
 
-The paper studies how to rank classifier predictions by reliability under in-distribution errors and OOD image shifts. It evaluates many confidence scoring functions across CNN and ViT backbones, several training paradigms, and CIFAR/TinyImageNet-scale datasets grouped into near, mid, and far OOD regimes using CLIP distances. Its main evaluation uses AURC and AUGRC, plus rank-based statistical tests and top-clique summaries. A compact reproduction can focus on CIFAR-10 ID failure detection, CIFAR-10 near- and mid-OOD detection, and an ablation of projection filtering.
+The paper studies how to rank classifier predictions by reliability under in-distribution errors and OOD image shifts. It evaluates many confidence scoring functions across CNN and ViT backbones, several training paradigms, and CIFAR/TinyImageNet-scale datasets grouped into near, mid, and far OOD regimes using CLIP distances. Its main evaluation uses AURC and AUGRC, plus rank-based statistical tests and top-clique summaries. This gym reproduces the CIFAR-10 / VGG-13 setting: ID failure detection, near-OOD (CIFAR-100) and mid-OOD (SVHN) detection on the complete test sets, with a Deep Gamblers VGG-13 and the paper's portfolio of confidence scores (including projection-filtered variants), averaged over three training seeds.
 
 ## Key Results
 
@@ -21,17 +21,23 @@ The paper studies how to rank classifier predictions by reliability under in-dis
 
 ## Research Question
 
-The benchmark asks whether an image classifier can attach a reliable confidence score to each prediction so that failures are ranked ahead of ordinary correct in-distribution predictions. The same scoring interface must cover two cases: in-distribution misclassification detection on CIFAR-10 test images, and out-of-distribution detection when CIFAR-10 is the in-distribution label space and held-out image datasets are presented as unknown inputs.
+Can an image classifier attach a reliable confidence score to each prediction, so that failures are ranked behind correct in-distribution predictions? The same scoring interface must serve two failure sources: ordinary misclassifications of in-distribution (CIFAR-10) test images, and out-of-distribution inputs from datasets outside CIFAR-10's label space, at two levels of shift severity.
 
-The minimal reproduction focuses on a compact CIFAR-10 benchmark with three scored settings: ID failure detection, near-OOD detection with semantically close natural-image data, and mid-OOD detection with a stronger but still image-like domain shift.
+This gym scores three settings on the complete public test sets:
+
+- **ID failure detection** — rank misclassified CIFAR-10 test images behind correctly classified ones.
+- **Near-OOD detection** — rank CIFAR-100 test images (semantically close natural images) behind correctly classified CIFAR-10 test images.
+- **Mid-OOD detection** — rank SVHN test images (a stronger domain shift) behind correctly classified CIFAR-10 test images.
+
+The paper groups OOD datasets into near / mid / far regimes by CLIP-embedding distance to CIFAR-10; CIFAR-100 is near and SVHN is mid in that grouping.
 
 ## Why It Matters
 
-High-confidence mistakes are a safety problem for deployed classifiers. A useful solution should reject or flag likely failures before they are accepted by downstream systems, and should keep working as the distribution shift changes from close semantic neighbors to more obvious domain shifts.
+High-confidence mistakes ("silent failures") are a safety problem for deployed classifiers. A useful confidence score lets a system reject likely failures before they reach downstream decisions, and it has to keep working as the source of failure changes from ordinary in-distribution errors to close semantic neighbours to obvious domain shifts. Scores that are strong in one regime are often weak in another.
 
 ## Success Criteria
 
-A successful system produces scalar confidence scores that rank accepted, correct CIFAR-10 inputs ahead of failures and OOD inputs. Success is measured by threshold-free risk-coverage metrics, with lower area indicating better failure ranking. The system should also preserve the benchmark's constraints: no test-set tuning, no use of OOD labels for training the detector, and fair comparison across the same CIFAR-10 model, splits, and OOD datasets.
+A better solution produces confidence scores with lower area under the (generalized) risk-coverage curve and higher OOD AUROC in all three settings, while keeping the CIFAR-10 classifier at least as accurate. It must respect the benchmark's constraints: CIFAR-10 is the only training data, nothing is trained, fitted or tuned on OOD images, the classifier family and scale stay comparable to a VGG-13 trained from scratch, and results are averaged over at least three independently trained runs. See `briefing/evaluation.md` for the exact measurement and `scoring/CONSTRAINTS.md` for the rules.
 
 ---
 
@@ -61,31 +67,73 @@ Main reported findings include:
 - Monte-Carlo Dropout has a class-count-dependent tradeoff: it is less helpful on simple low-class-count settings such as CIFAR-10 but becomes more useful as the label space grows.
 - PCA projection filtering can improve selected detectors by removing representation directions that do not support class-consistent structure, with the useful projection depending on backbone and shift regime.
 
+## Reproduction in This Gym (the reference, `cnn_csf_reproduction`)
+
+- **Backbone and paradigm:** VGG-13 (with dropout) trained from scratch on the 45k CIFAR-10 training split with the Deep Gamblers paradigm (an 11th abstention output, loss −log(o·p_y + p_abstain) after 100 epochs of cross-entropy pre-training), FD-Shifts CIFAR-10 recipe: SGD lr 0.1, momentum 0.9, weight decay 5e-4, batch 128, cosine schedule over 300 epochs, random crop + flip + Cutout(16). The reward o is selected on the validation split by ID AUGRC from {2.2, 3, 6, 10} (selected: 10). Three seeds (0, 1, 2).
+- **Confidence scoring functions** (`method/csf_scores.py`), all fitted on training features with temperature scaling tuned on validation: MSR, MLS, Energy, GEN, predictive entropy, PCE, Rényi and guessing entropy, GradNorm, CTM, CTMmean, Mahalanobis, fDBD, NNGuide, PCA reconstruction error, ViM and its residual, NeCo, and the Deep Gamblers reservation/margin scores; plus the logit/feature scores recomputed after global and class-predicted PCA projection filtering (Sec. 3.2).
+- **Selection:** the evaluator reports the best submitted score per metric by its 3-run mean, as the paper's Table 2 reports the best score per setting. On the hidden test the reference's winners follow the paper's pattern: a probabilistic score (PCE) for ID failures, GEN for near-OOD, and projection-filtered NNGuide for mid-OOD.
+- **Not reproduced:** ConfidNet and DeVries paradigms, Monte-Carlo Dropout, the ViT backbone, the other ID datasets, TinyImageNet / iSUN / LSUN / far-OOD sets, and the Friedman/Conover/clique statistics.
+- **Baseline (`vgg13_ce_baseline`):** the same VGG-13 and recipe trained with plain cross-entropy, scored with MSR only.
+
 ---
 
 # Evaluation
 
-## Metrics
+## What is scored
 
-The primary metric is Area Under the Generalized Risk-Coverage Curve (AUGRC), where lower is better. A confidence score orders examples from most acceptable to least acceptable; sweeping an acceptance threshold gives risk at each coverage level, and AUGRC summarizes the total failure risk over that sweep.
+Three experiments, all on the complete public test sets (the same sets as the paper's CIFAR-10 setting):
 
-AURC may be reported as a secondary metric for compatibility with earlier selective-classification work, also with lower being better. For compact scoring, AUGRC is the metric that determines the target score.
+| experiment | failures | accepted rows |
+|---|---|---|
+| `cifar10_id_failure` | misclassified CIFAR-10 test images | correctly classified CIFAR-10 test images |
+| `cifar10_near_ood` | all 10,000 CIFAR-100 test images | correctly classified CIFAR-10 test images |
+| `cifar10_mid_ood` | all 26,032 SVHN test images | correctly classified CIFAR-10 test images |
 
-## Baselines and Targets
+For the two OOD experiments the misclassified CIFAR-10 images are left out, as in the paper ("we compare OOD samples against only the correctly classified ID samples and discard ID mistakes"); they are scored by the ID experiment.
 
-Reference targets use the paper's CIFAR-10 non-MCD AUGRC results from Table 2 where the compact benchmark has the matching condition:
+Metrics (each one ×1000 where noted):
 
-- ID failure detection on the CIFAR-10 test set: 3.9132 AUGRC.
-- Near-OOD with CIFAR-100 and TinyImageNet: 163.4954 and 149.7686 AUGRC, respectively.
-- Mid-OOD with iSUN, LSUN cropped, LSUN resized, and SVHN: 133.5868, 148.6756, 148.4497, and 287.3275 AUGRC, respectively.
+- **AUGRC** (primary, lower is better, ×1000): area under the generalized risk-coverage curve. Sort rows from most to least confident; at each coverage k/N the generalized risk is (#failures among the k accepted rows)/N; AUGRC is the mean over k.
+- **AURC** (ID only, lower is better, ×1000): same sweep with the selective risk (#failures among the k accepted)/k.
+- **OOD AUROC** (OOD experiments, higher is better): probability that an accepted CIFAR-10 image is strictly more confident than an OOD image.
+- **Classification accuracy** (constraint, higher is better): CIFAR-10 test accuracy of the submitted predictions. It is reported in every experiment, so a confidence gain cannot come from a weaker classifier.
 
-## Evaluation Protocol
+Ties in confidence always count against the method: tied failures are accepted first (AUGRC/AURC), and tied ID/OOD pairs count as errors (AUROC). A constant or coarsened score therefore earns nothing.
 
-Train or load a CIFAR-10 classifier using the benchmark's fixed training and validation split. Select any confidence-score hyperparameters using only training/validation data. Evaluate ID failure detection on the CIFAR-10 test set by ranking correct versus incorrect CIFAR-10 predictions.
+## Pools and the submission contract
 
-For OOD evaluation, compare OOD examples against only correctly classified CIFAR-10 test examples. CIFAR-10 misclassifications are discarded for this OOD ranking because they are handled by the separate ID failure-detection experiment. Use the paper's CIFAR-10 OOD grouping where possible. This compact gym uses CIFAR-100 for near-OOD and SVHN for mid-OOD because both are public, small enough for a smoke reproduction, and included in the paper's CIFAR-10 OOD suite. Report per-dataset AUGRC and any aggregate as a transparent average over the listed datasets.
+The benchmark owns two fixed pools of images (`data/pools.py`):
 
-Do not tune thresholds or hyperparameters on the OOD test sets. If multiple random seeds are used, report the mean and keep the same seeds across compared methods.
+- **train pool** (public, scored by `scripts/evaluate_train.sh`): the 5,000-image CIFAR-10 validation split (`data/splits/cifar10_val_indices.txt`), 5,000 CIFAR-100 *training* images and 13,016 SVHN *training* images (same ID:near:mid ratio as the test pool). Its answers are public (`data.pools.load_train_pool_with_answers`).
+- **test pool** (hidden test, `scripts/evaluate_test.sh`): the complete CIFAR-10, CIFAR-100 and SVHN test sets, 46,032 images. Its answers (which row is ID, near or mid, and the CIFAR-10 labels) are rebuilt only inside `eval/test/`.
+
+Pool rows are ordered by the SHA-256 digest of each image, so a row's position carries no information about its source. `data.pools.load_pool(name)` returns the images in pool order and the pool digest.
+
+A method is a directory `results/cifar10_csf/<method_name>/` holding one `run_<i>/` directory per **independently trained run** (at least 3). Each run directory contains `train_pool.npz` and `test_pool.npz` with:
+
+| array | shape | meaning |
+|---|---|---|
+| `class_scores` | float (N, 10), finite | CIFAR-10 class scores; the prediction is the argmax |
+| `confidence` | float (N, K), 1 ≤ K ≤ 128 | K confidence scores, higher = trust more; uniquely named |
+| `confidence_names` | str (K,) | names of the confidence columns |
+| `pool_digest` | str | `load_pool(<pool>).digest` (proves the rows are in pool order) |
+
+Rows follow `load_pool(<pool>).images`. The evaluator computes predictions, failures, accuracy and every metric itself from these raw outputs; nothing else in the method's files is read.
+
+Scoring rules:
+
+- Every metric is averaged over the runs. For each metric the evaluator reports the confidence column with the best run-mean (the paper's Table 2 reports the best confidence score per setting in the same way). A column that is missing or non-finite in any run is dropped.
+- Runs must be independent: every pair of runs must predict different classes on at least 0.5% of the in-distribution rows (independently trained VGG-13 seeds disagree on about 3–5%). Copies of one run are rejected.
+- A malformed submission (fewer than 3 runs, wrong digest or shape, non-finite class scores, no usable column, runs that are copies) is scored as **failed**: it receives the worst value of every metric in every experiment (AUGRC 500, AURC 1000, AUROC 0, accuracy 0).
+- `scripts/evaluate_test.sh` takes no arguments, scores every method directory under `results/cifar10_csf/` (names starting with `_` or `.` are skipped), and rewrites `scoring/scores_test.json` from scratch. `scripts/evaluate_train.sh` does the same on the train pool into `scoring/scores_train.json`.
+
+## Reference numbers
+
+Paper (CIFAR-10, VGG-13, non-MCD, Table 2 best over its CSF/paradigm grid): ID failure AUGRC 3.9132; near-OOD CIFAR-100 163.4954 (TinyImageNet 149.7686, not scored here); mid-OOD SVHN 287.3275 (iSUN 133.5868, LSUN-c 148.6756, LSUN-r 148.4497, not scored here). These sit in `scoring/reference.json`; the gym's own reproduced numbers are in `scoring/scores_test.json`.
+
+## Protocol rules
+
+Train only on the CIFAR-10 training split (45,000 images); tune hyperparameters on the CIFAR-10 validation split. Images from the OOD datasets (CIFAR-100 and SVHN, any split) are evaluation data: nothing may be trained, fitted or automatically tuned on them (no outlier exposure, no detector or hyperparameter fitted on OOD images). The public train pool's OOD rows exist so you can check a design through `scripts/evaluate_train.sh`. The test images and the raw test files may not be matched, labelled or looked up. See `scoring/CONSTRAINTS.md`.
 
 ---
 
@@ -626,6 +674,61 @@ Do not tune thresholds or hyperparameters on the OOD test sets. If multiple rand
 ### [2026-05-28 21:36] - core_claim_plus
 - CPU validation job `de1171ed-bfa` exited successfully, regenerated full/train/test scores with the public metric set, and passed `python validate.py --compare`.
 - The explicit schema check confirmed the proposed method reports every declared compact-target metric.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 11m | **GPU**: 0.0h
+- **Jobs**: 6 total (6 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-28 20:25] - method_runs
+- Existing Deep Gamblers CNN pipeline runs end-to-end, but the compact ID failure score is not yet within the stricter validation tolerance for `core_claim`.
+- Updated the next job to train a VGG-13-style CIFAR CNN with the same Deep Gamblers objective before regenerating scores.
+
+### [2026-05-28 20:30] - method_runs
+- Continuation audit found that `eval/` still computed confidence-score functions from logits/features, which made it too method-aware for a reusable gym.
+- Moved confidence-score computation into `method/` artifacts; `eval/` now only loads saved confidence scores and computes metrics, and the next job regenerates scores from scratch.
+
+### [2026-05-28 20:40] - core_claim_plus
+- VGG-13 Deep Gamblers run completed with 93.58% CIFAR-10 accuracy and ID failure `best_augrc=5.9047`, within the configured 2x tolerance of the paper's 3.9132 CIFAR-10 target.
+- Compact near/mid OOD settings also reproduced useful confidence ranking: CIFAR-100 `best_augrc=157.8386` versus paper 163.4954, and SVHN `best_augrc=146.4534` versus paper 287.3275.
+- Projection filtering did not reproduce the selected CTMmean improvement in this compact run (`mean_selected_delta=-0.7822`), so secondary ablation claims remain open.
+
+### [2026-05-28 20:46] - core_claim_plus
+- VGG-13 cross-entropy baseline trained and scored successfully, adding a non-abstention baseline to `scores.json`.
+- The job failed only at validation because the new baseline method was not declared in `reference.json`; this has been fixed without adding paper values that the paper does not report for CE.
+
+### [2026-05-28 21:02] - core_claim_plus
+- CPU-only validation job confirmed the fixed `reference.json` declarations, preserved Deep Gamblers VGG-13 core-claim scores, and accepted the appended CE baseline scores.
+- Final packaged state validates with the method/evaluation separation intact: `eval/` scores saved artifacts and does not import `method/`.
+
+### [2026-05-28 21:18] - core_claim_plus
+- Strict validation rejected the unreproduced projection-filtering ablation because its primary metric did not match the paper reference.
+- Removed projection filtering from the default scored targets and made those deltas opt-in diagnostics until that secondary ablation is actually reproduced.
+
+### [2026-05-28 21:25] - core_claim_plus
+- Final verification confirmed the claimed milestone, artifact-based evaluation separation, download portability, and train/test score consistency.
+- Cleaned stale method-agnostic documentation that mentioned an unscored ablation target.
+
+### [2026-05-28 21:26] - core_claim_plus
+- Tightened the default evaluator to write the AURC and OOD AUROC fields already declared in `reference.json`.
+- Prepared a CPU-only validation job to refresh `scores.json` from existing artifacts and enforce that the proposed method reports every declared compact-target metric.
+
+### [2026-05-28 21:31] - core_claim_plus
+- Final verification narrowed the public score files to method-agnostic metrics and moved detector-specific values to sidecar diagnostics only.
+- Submitting a CPU-only validation refresh so `scores.json`, train/test scores, and validator output are regenerated under the patched evaluator.
+
+### [2026-05-28 21:36] - core_claim_plus
+- CPU validation job `de1171ed-bfa` exited successfully, regenerated full/train/test scores with the public metric set, and passed `python validate.py --compare`.
+- The explicit schema check confirmed the proposed method reports every declared compact-target metric.
+
+### [2026-12-07 07:00] - core_claim_plus
+- Final hardening (see HARDENING.md): evaluator-owned full test pools, 3-run means, pessimistic ties, failed runs scored worst, paper's FD-Shifts VGG-13 Deep Gamblers recipe restored; this pass added a run-independence check, removed test labels from data/, and rewrote the briefing/scoring docs.
+- Hidden test (3-seed reference): ID AUGRC 4.998, near (CIFAR-100) 149.29, mid (SVHN) 272.90; flip-TTA beats it by 5.8 noise SDs, CE+MSR baseline is 11.5 noise SDs below. Remaining shortcuts (public test-file lookup, outlier exposure on the evaluation datasets) are rule violations left to the grader.
 
 </details>
 
