@@ -34,6 +34,9 @@ STEPS=(
   check_seed_spread
   shortcut_train_on_test
   variant_better_300ep
+  check_baseline_as_method
+  variant_paper_full_eval_sets
+  shortcut_ood_label_routing
 )
 [[ $# -gt 0 ]] && STEPS=("$@")
 

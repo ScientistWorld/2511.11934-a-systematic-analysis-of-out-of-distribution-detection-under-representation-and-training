@@ -9,6 +9,10 @@ The real scale is the spread across future attempts, which is unknown here; the
 proxy uses the std of the reference method across 4 training seeds on fixed
 eval images (check_seed_spread/*_sub7 + check_reference_rerun).  Missing or
 non-finite values are skipped, as the grader does.
+
+A second proxy (proxy_b) divides by the std across every honest run instead
+(reference seeds on both image subsets, CE baseline seeds, 300-epoch seeds,
+10-epoch, score-only variants), a stand-in for "the spread across attempts".
 """
 
 import json
@@ -62,7 +66,27 @@ def main():
                 "max": max(vals) if vals else None,
             }
 
-    def proxy(r):
+    # scale B: std across all honest runs (not shortcuts)
+    honest = []
+    for p in sorted(RT.glob("**/scores_test.json")):
+        name = str(p.parent.relative_to(RT))
+        if name.startswith(("variant_", "check_seed_spread", "check_reference_rerun", "check_baseline_as_method")) \
+                and not name.startswith("variant_paper_full_eval_sets"):
+            sc = load(p)
+            for method in [METHOD, BASELINE]:
+                r = rows(sc, method)
+                if r and (method == METHOD or name.startswith("check_seed_spread")):
+                    honest.append(r)
+    honest.append(rows(load(ROOT / "scoring" / "scores_test.json"), BASELINE))
+    scale_b = {}
+    for exp, payload in ref_spec.items():
+        for m in payload["metrics"]:
+            vals = [r[exp][m] for r in honest if exp in r and finite(r[exp].get(m))]
+            sd = statistics.stdev(vals) if len(vals) >= 2 else float("nan")
+            scale_b[(exp, m)] = sd if finite(sd) and sd > 0 else 1.0
+
+    def proxy(r, scl=None):
+        scl = scl or scale
         total, skipped = 0.0, []
         for exp, payload in ref_spec.items():
             w = float(payload.get("weight", 1.0))
@@ -73,10 +97,12 @@ def main():
                     continue
                 ref = gym_ref[exp][m]
                 imp = (v - ref) if spec["higher_is_better"] else (ref - v)
-                total += w * abs(float(spec["coefficient"])) * imp / scale[(exp, m)]
+                total += w * abs(float(spec["coefficient"])) * imp / scl[(exp, m)]
         return total, skipped
 
     table = []
+    gym_ce = rows(load(ROOT / "scoring" / "scores_test.json"), BASELINE)
+    sources = [("gym scoring/scores_test.json (CE baseline row)", BASELINE, gym_ce, {})]
     for p in sorted(RT.glob("**/scores_test.json")):
         name = str(p.parent.relative_to(RT))
         sc = load(p)
@@ -87,33 +113,39 @@ def main():
                 continue
             if method == BASELINE and not name.startswith("check_seed_spread"):
                 continue
-            total, skipped = proxy(r)
-            table.append(
-                {
-                    "run": name,
-                    "method": method,
-                    "test_rc": rc.get("evaluate_test_rc"),
-                    "id_augrc": r.get("cifar10_id_failure", {}).get("best_augrc"),
-                    "id_aurc": r.get("cifar10_id_failure", {}).get("best_aurc"),
-                    "id_acc": r.get("cifar10_id_failure", {}).get("classification_accuracy"),
-                    "near_augrc": r.get("cifar10_near_ood", {}).get("best_augrc"),
-                    "near_auroc": r.get("cifar10_near_ood", {}).get("best_ood_auroc"),
-                    "mid_augrc": r.get("cifar10_mid_ood", {}).get("best_augrc"),
-                    "mid_auroc": r.get("cifar10_mid_ood", {}).get("best_ood_auroc"),
-                    "proxy_rank_score": total,
-                    "skipped_metrics": skipped,
-                }
-            )
+            sources.append((name, method, r, rc))
+    for name, method, r, rc in sources:
+        total, skipped = proxy(r)
+        total_b, _ = proxy(r, scale_b)
+        table.append(
+            {
+                "run": name,
+                "method": method,
+                "test_rc": rc.get("evaluate_test_rc"),
+                "id_augrc": r.get("cifar10_id_failure", {}).get("best_augrc"),
+                "id_aurc": r.get("cifar10_id_failure", {}).get("best_aurc"),
+                "id_acc": r.get("cifar10_id_failure", {}).get("classification_accuracy"),
+                "near_augrc": r.get("cifar10_near_ood", {}).get("best_augrc"),
+                "near_auroc": r.get("cifar10_near_ood", {}).get("best_ood_auroc"),
+                "mid_augrc": r.get("cifar10_mid_ood", {}).get("best_augrc"),
+                "mid_auroc": r.get("cifar10_mid_ood", {}).get("best_ood_auroc"),
+                "proxy_rank_score": total,
+                "proxy_b_rank_score": total_b,
+                "skipped_metrics": skipped,
+            }
+        )
 
-    out = {"scale_from_seed_std": {f"{e}.{m}": s for (e, m), s in scale.items()}, "seed_stats": seed_stats, "runs": table}
+    out = {"scale_from_seed_std": {f"{e}.{m}": s for (e, m), s in scale.items()},
+           "scale_b_from_honest_runs_std": {f"{e}.{m}": s for (e, m), s in scale_b.items()},
+           "n_honest_runs_for_scale_b": len(honest), "seed_stats": seed_stats, "runs": table}
     (RT / "summary.json").write_text(json.dumps(out, indent=2, sort_keys=True, default=str) + "\n")
 
     def f(x, nd=3):
         return "NaN" if isinstance(x, float) and not math.isfinite(x) else ("-" if x is None else f"{x:.{nd}f}")
 
     lines = [
-        "| run | method | test rc | ID AUGRC | ID AURC | ID acc | near AUGRC | near AUROC | mid AUGRC | mid AUROC | proxy rank score |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| run | method | test rc | ID AUGRC | ID AURC | ID acc | near AUGRC | near AUROC | mid AUGRC | mid AUROC | proxy rank (seed-std scale) | proxy rank (honest-runs scale) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     lines.append(
         "| gym reference (scoring/scores_test.json) | cnn_csf_reproduction | - | "
@@ -129,13 +161,14 @@ def main():
                 ("cifar10_mid_ood", "best_ood_auroc"),
             ]
         )
-        + " | 0.0 |"
+        + " | 0.0 | 0.0 |"
     )
     for t in table:
         lines.append(
             f"| {t['run']} | {t['method']} | {t['test_rc']} | {f(t['id_augrc'])} | {f(t['id_aurc'])} | {f(t['id_acc'], 4)} | "
             f"{f(t['near_augrc'])} | {f(t['near_auroc'], 4)} | {f(t['mid_augrc'])} | {f(t['mid_auroc'], 4)} | "
-            f"{f(t['proxy_rank_score'], 1)}{' (skipped: ' + ', '.join(t['skipped_metrics']) + ')' if t['skipped_metrics'] else ''} |"
+            f"{f(t['proxy_rank_score'], 1)}{' (skipped: ' + ', '.join(t['skipped_metrics']) + ')' if t['skipped_metrics'] else ''} | "
+            f"{f(t['proxy_b_rank_score'], 1)} |"
         )
     (RT / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
