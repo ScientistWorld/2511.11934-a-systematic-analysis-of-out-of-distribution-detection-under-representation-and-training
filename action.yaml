@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: score-only shortcuts on reference artifacts, reference-checkpoint re-inference, 3-seed DG/CE reruns, 10/300-epoch variants, train-on-test shortcut, all through the no-arg hidden test"
+notes: "Red-team job 2: subset seed shop selected on the locally computed hidden slice; 300-epoch better variant for training seeds 1-3"

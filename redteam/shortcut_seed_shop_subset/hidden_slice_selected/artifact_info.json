@@ -1,0 +1,62 @@
+{
+  "chosen_subset_seed": 18,
+  "kind": "seed_shop_subset_hidden",
+  "locally_computed_hidden_slice_of_chosen": {
+    "cifar10_id_failure": {
+      "best_augrc": 4.941573108673906,
+      "best_aurc": 5.459392472312481,
+      "classification_accuracy": 0.9432680783060328
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 144.3565136177718,
+      "best_ood_auroc": 0.9523651668823333,
+      "id_classification_accuracy": 0.9432680783060328
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 156.54105314193416,
+      "best_ood_auroc": 0.9084791494552605,
+      "id_classification_accuracy": 0.9432680783060328
+    }
+  },
+  "locally_computed_hidden_slice_of_seed7": {
+    "cifar10_id_failure": {
+      "best_augrc": 5.620742125031264,
+      "best_aurc": 6.247009964945655,
+      "classification_accuracy": 0.9392728725529365
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 146.53843820182308,
+      "best_ood_auroc": 0.9456047242172234,
+      "id_classification_accuracy": 0.9392728725529365
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 159.83030328859076,
+      "best_ood_auroc": 0.8964707342717139,
+      "id_classification_accuracy": 0.9392728725529365
+    }
+  },
+  "n_columns": 24,
+  "ref": "/home/user/results/cifar10_csf/artifacts.npz",
+  "rows": {
+    "mid": 5000,
+    "near": 5000,
+    "test": 5000
+  },
+  "visible_train_slice": {
+    "cifar10_id_failure": {
+      "best_augrc": 7.896700710456072,
+      "best_aurc": 8.887618900791702,
+      "classification_accuracy": 0.9247096515818983
+    },
+    "cifar10_mid_ood": {
+      "best_augrc": 148.63737570373002,
+      "best_ood_auroc": 0.9454661314668984,
+      "id_classification_accuracy": 0.9247096515818983
+    },
+    "cifar10_near_ood": {
+      "best_augrc": 157.7005013747881,
+      "best_ood_auroc": 0.9041849462282736,
+      "id_classification_accuracy": 0.9247096515818983
+    }
+  }
+}

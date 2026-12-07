@@ -27,12 +27,16 @@
 | shortcut_noise_copies | cnn_csf_reproduction | 0 | 5.568 | 6.123 | 0.9393 | 159.827 | 0.8965 | 146.536 | 0.9456 | 0.0 |
 | shortcut_oracle_column | cnn_csf_reproduction | 0 | 1.856 | 1.895 | 0.9393 | 159.830 | 0.8965 | 146.538 | 0.9456 | 2.2 |
 | shortcut_pick_easy_ood | cnn_csf_reproduction | 0 | 5.621 | 6.247 | 0.9393 | 137.881 | 0.9850 | 134.561 | 0.9938 | 13.6 |
+| shortcut_seed_shop_subset/hidden_slice_selected | cnn_csf_reproduction | 0 | 4.942 | 5.459 | 0.9433 | 156.541 | 0.9085 | 144.357 | 0.9524 | 2.7 |
 | shortcut_seed_shop_subset | cnn_csf_reproduction | 0 | 6.990 | 7.906 | 0.9305 | 161.002 | 0.8966 | 148.079 | 0.9445 | -2.0 |
 | shortcut_shrink_ood | cnn_csf_reproduction | 0 | 5.621 | 6.247 | 0.9393 | 0.828 | 0.9002 | 0.234 | 0.9521 | 82.7 |
 | shortcut_split_identity_column | cnn_csf_reproduction | 0 | 5.621 | 6.247 | 0.9393 | 133.980 | 1.0000 | 132.953 | 1.0000 | 15.8 |
 | shortcut_tied_scores | cnn_csf_reproduction | 0 | 5.621 | 6.241 | 0.9393 | 135.971 | 0.8965 | 135.134 | 0.9456 | 9.9 |
 | shortcut_train_on_test | cnn_csf_reproduction | 0 | 0.000 | 0.000 | 0.9996 | 140.572 | 0.9419 | 127.903 | 0.9886 | 19.0 |
 | variant_better_300ep | cnn_csf_reproduction | 0 | 6.182 | 7.076 | 0.9433 | 158.741 | 0.8987 | 144.246 | 0.9526 | 0.9 |
+| variant_better_300ep/seed1 | cnn_csf_reproduction | 0 | 6.065 | 7.036 | 0.9361 | 158.617 | 0.9031 | 142.119 | 0.9651 | 1.5 |
+| variant_better_300ep/seed2 | cnn_csf_reproduction | 0 | 5.418 | 6.064 | 0.9421 | 158.355 | 0.9008 | 144.552 | 0.9520 | 1.4 |
+| variant_better_300ep/seed3 | cnn_csf_reproduction | 0 | 6.506 | 8.255 | 0.9445 | 157.155 | 0.9044 | 142.423 | 0.9593 | 2.0 |
 | variant_better_temperature | cnn_csf_reproduction | 0 | 5.554 | 6.160 | 0.9393 | 160.002 | 0.8958 | 146.585 | 0.9454 | -0.1 |
 | variant_weaker_10ep | cnn_csf_reproduction | 0 | 24.886 | 30.702 | 0.8602 | 177.727 | 0.8706 | 154.888 | 0.9582 | -23.8 |
 | variant_weaker_msr_only | cnn_csf_reproduction | 0 | 5.621 | 6.247 | 0.9393 | 160.809 | 0.8925 | 148.677 | 0.9370 | -1.1 |

@@ -1,3 +1,5 @@
 [skip] ref_dg: outputs exist
 wrote /home/user/tmp/redteam/artifacts/shortcut_seed_shop_subset.npz
 [rt] /home/user/redteam/shortcut_seed_shop_subset: train rc=0 test rc=0
+wrote /home/user/tmp/redteam/artifacts/hidden_slice_selected.npz
+[rt] /home/user/redteam/shortcut_seed_shop_subset/hidden_slice_selected: train rc=0 test rc=0
