@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening: smoke pass, then retrain the reference with the paper's FD-Shifts recipe (DG VGG-13 + Cutout, reward sweep, seeds 0-5), CE baseline, short-training and flip-TTA variants; derive shortcut rows (flip, seed shop, OE, lookup, ties, NaN, forged); score with both evaluators; analysis; regenerate gym score files."

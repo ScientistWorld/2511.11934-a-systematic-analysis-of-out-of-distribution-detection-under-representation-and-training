@@ -3,42 +3,42 @@
     "cifar10_id_failure": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 5.663386666666668,
-          "best_aurc": 6.590515386610883,
-          "classification_accuracy": 0.9381333333333334
+          "best_augrc": 4.94292,
+          "best_aurc": 5.415021762459161,
+          "classification_accuracy": 0.9410666666666666
         },
         "vgg13_ce_baseline": {
-          "best_augrc": 6.898360000000001,
-          "best_aurc": 9.08707923333043,
-          "classification_accuracy": 0.9384
+          "best_augrc": 4.858066666666667,
+          "best_aurc": 5.2961538615821295,
+          "classification_accuracy": 0.9406
         }
       }
     },
     "cifar10_mid_ood": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 278.25980909793685,
-          "best_ood_auroc": 0.9586106360272093,
-          "id_classification_accuracy": 0.9381333333333334
+          "best_augrc": 274.020070474653,
+          "best_ood_auroc": 0.9781178802730275,
+          "id_classification_accuracy": 0.9410666666666666
         },
         "vgg13_ce_baseline": {
-          "best_augrc": 278.9554771463401,
-          "best_ood_auroc": 0.9548324513153235,
-          "id_classification_accuracy": 0.9384
+          "best_augrc": 278.3505412462467,
+          "best_ood_auroc": 0.956270322989289,
+          "id_classification_accuracy": 0.9406
         }
       }
     },
     "cifar10_near_ood": {
       "results": {
         "cnn_csf_reproduction": {
-          "best_augrc": 156.6038716484525,
-          "best_ood_auroc": 0.9060263459503566,
-          "id_classification_accuracy": 0.9381333333333334
+          "best_augrc": 149.1545225612538,
+          "best_ood_auroc": 0.9342497886580453,
+          "id_classification_accuracy": 0.9410666666666666
         },
         "vgg13_ce_baseline": {
-          "best_augrc": 165.12187802064918,
-          "best_ood_auroc": 0.8717733855677566,
-          "id_classification_accuracy": 0.9384
+          "best_augrc": 152.46428099168278,
+          "best_ood_auroc": 0.9212531032844272,
+          "id_classification_accuracy": 0.9406
         }
       }
     }
