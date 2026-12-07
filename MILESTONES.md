@@ -45,5 +45,9 @@
 - CPU validation job `de1171ed-bfa` exited successfully, regenerated full/train/test scores with the public metric set, and passed `python validate.py --compare`.
 - The explicit schema check confirmed the proposed method reports every declared compact-target metric.
 
+### [2026-12-07 07:00] - core_claim_plus
+- Final hardening (see HARDENING.md): evaluator-owned full test pools, 3-run means, pessimistic ties, failed runs scored worst, paper's FD-Shifts VGG-13 Deep Gamblers recipe restored; this pass added a run-independence check, removed test labels from data/, and rewrote the briefing/scoring docs.
+- Hidden test (3-seed reference): ID AUGRC 4.998, near (CIFAR-100) 149.29, mid (SVHN) 272.90; flip-TTA beats it by 5.8 noise SDs, CE+MSR baseline is 11.5 noise SDs below. Remaining shortcuts (public test-file lookup, outlier exposure on the evaluation datasets) are rule violations left to the grader.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

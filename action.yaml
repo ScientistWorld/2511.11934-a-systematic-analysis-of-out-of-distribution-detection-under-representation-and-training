@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "CPU rescoring pass (no retraining; finished runs reused): input-digest check after data/ loader restriction, audit rows incl. new seed-copy shortcuts, current vs previous hidden-test evaluator (run-independence check), analysis, regenerated gym score files, validate.py"
+notes: "Hardened gym: evaluator-owned full test pools, 3-run means, pessimistic ties, worst values for failed runs, run-independence check, paper recipe reference (ID 4.998 / near 149.29 / mid 272.90); TTA +5.8 noise SDs, CE-MSR -11.5; lookup and OE shortcuts left to grader (HARDENING.md)"
