@@ -1,0 +1,20 @@
+{
+ "scale": {
+  "cifar10_id_failure": {
+   "best_augrc": 0.149211400558626,
+   "best_aurc": 0.18694267175207951,
+   "classification_accuracy": 0.0009626352718795822
+  },
+  "cifar10_mid_ood": {
+   "best_augrc": 0.4576887384036222,
+   "best_ood_auroc": 0.0020726948026733197,
+   "id_classification_accuracy": 0.0009626352718795822
+  },
+  "cifar10_near_ood": {
+   "best_augrc": 0.30581747374119,
+   "best_ood_auroc": 0.0011088826947430691,
+   "id_classification_accuracy": 0.0009626352718795822
+  }
+ },
+ "null_sd": 0.7191437094088905
+}
