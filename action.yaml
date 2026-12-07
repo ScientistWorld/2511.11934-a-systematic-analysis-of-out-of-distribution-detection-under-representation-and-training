@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Red-team job 3 (CPU): CE baseline submitted as the method, reference scored on full test sets, OOD label-routing shortcut; then summary."
+notes: "Red-team audit done (REDTEAM.md): better variants rank higher only by ~1 seed-SD, the CE baseline outranks the lucky-seed reference, and the evaluator trusts artifact labels/rows/OOD membership, so 13 shortcuts beat the reference (+2 to +94 rank units)."
